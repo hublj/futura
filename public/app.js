@@ -1629,10 +1629,10 @@ function applyPreferences() {
       : tr('ui.ctrl_entree_pour_envoyer'),
   );
   if (dockingUI?.active) {
-    const inspectorVisible = hasInspectorSplit()
-      ? ['session', 'agents', 'files'].some((id) => dockingUI.visiblePanels().includes(id))
-      : dockingUI.visiblePanels().includes('inspector');
-    $('toggle-details').setAttribute('aria-pressed', String(inspectorVisible));
+    const toolVisible = groupsOf(dockingUI.getLayout()).some((group) =>
+      group.panels.some((id) => !convViews?.byId?.(id)),
+    );
+    $('toggle-details').setAttribute('aria-pressed', String(toolVisible));
   } else if (innerWidth > 1080) {
     $('details-panel').hidden = !prefs.details;
     $('toggle-details').setAttribute('aria-pressed', String(prefs.details));
@@ -7452,16 +7452,73 @@ $('custom-model-list').onclick = (event) => {
   if (editButton) showModelConfigForm(state.modelConfig?.models?.[Number(editButton.dataset.editModel)]);
   else if (deleteButton) void deleteModelConfiguration(Number(deleteButton.dataset.deleteModel));
 };
-$('toggle-sidebar').onclick = openSidebar;
+const sidebarShell = document.querySelector('.app-shell');
+const applySidebarCollapsed = (collapsed) => {
+  sidebarShell?.classList.toggle('sidebar-collapsed', collapsed);
+  const toggle = $('toggle-sidebar');
+  if (toggle) toggle.setAttribute('aria-expanded', String(!collapsed));
+};
+const sidebarIsCollapsed = () => sidebarShell?.classList.contains('sidebar-collapsed') === true;
+applySidebarCollapsed(readStorage('sidebar-collapsed', false) === true);
+const toggleSidebarButton = $('toggle-sidebar');
+bindAttribute(toggleSidebarButton, 'title', () =>
+  innerWidth <= 760
+    ? tr('ui.afficher_les_projets')
+    : sidebarIsCollapsed()
+      ? tr('sidebar.expand')
+      : tr('sidebar.collapse'),
+);
+bindAttribute(toggleSidebarButton, 'aria-label', () =>
+  innerWidth <= 760
+    ? tr('ui.afficher_les_projets')
+    : sidebarIsCollapsed()
+      ? tr('sidebar.expand')
+      : tr('sidebar.collapse'),
+);
+toggleSidebarButton.onclick = () => {
+  if (innerWidth <= 760) return openSidebar();
+  const collapsed = !sidebarIsCollapsed();
+  applySidebarCollapsed(collapsed);
+  writeStorage('sidebar-collapsed', collapsed);
+};
 $('mobile-backdrop').onclick = closeSidebar;
 $('toggle-details').onclick = () => {
   if (dockingUI?.active) {
-    if (hasInspectorSplit()) {
-      const open = ['session', 'agents', 'files'].filter((id) => dockingUI.visiblePanels().includes(id));
-      if (open.length) open.forEach((id) => dockingUI.closePanel(id));
-      else dockingUI.openPanel('session');
-    } else if (dockingUI.visiblePanels().includes('inspector')) dockingUI.closePanel('inspector');
-    else dockingUI.openPanel('inspector');
+    const tools = groupsOf(dockingUI.getLayout())
+      .flatMap((group) => group.panels)
+      .filter((id) => !convViews?.byId?.(id));
+    if (tools.length) {
+      writeStorage('docked-tools-collapsed', {
+        layout: JSON.parse(JSON.stringify(dockingUI.getLayout())),
+        visible: tools,
+      });
+      for (const id of tools) dockingUI.closePanel(id);
+    } else {
+      const saved = readStorage('docked-tools-collapsed', null);
+      let restored = false;
+      if (saved?.layout) {
+        try {
+          restored = dockingUI.applyLayout(saved.layout) !== false;
+        } catch {
+          restored = false;
+        }
+      }
+      if (restored) {
+        writeStorage('docked-tools-collapsed', null);
+      } else {
+        const ids =
+          Array.isArray(saved?.visible) && saved.visible.length
+            ? saved.visible
+            : [hasInspectorSplit() ? 'session' : 'inspector'];
+        for (const id of ids) dockingUI.openPanel(id);
+        if (
+          !groupsOf(dockingUI.getLayout()).some((group) =>
+            group.panels.some((id) => !convViews?.byId?.(id)),
+          )
+        )
+          dockingUI.openPanel(hasInspectorSplit() ? 'session' : 'inspector');
+      }
+    }
     return;
   }
   if (innerWidth <= 1080) $('details-panel').classList.toggle('mobile-open');

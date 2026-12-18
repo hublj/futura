@@ -1469,6 +1469,8 @@ export const messages = {
   'ui.ajouter_un_projet': {"fr":"Ajouter un projet","en":"Add a project","zh":"添加项目"},
   'ui.projets': {"fr":"Projets","en":"Projects","zh":"项目"},
   'ui.afficher_les_projets': {"fr":"Afficher les projets","en":"Show projects","zh":"展示项目"},
+  'sidebar.collapse': {"fr":"Masquer le panneau latéral","en":"Collapse sidebar","zh":"收起侧栏"},
+  'sidebar.expand': {"fr":"Afficher le panneau latéral","en":"Expand sidebar","zh":"展开侧栏"},
   'ui.masquer_le_contexte': {"fr":"Masquer le contexte","en":"Hide context","zh":"隐藏上下文"},
   'ui.sessions_affichees': {"fr":"Sessions affichées","en":"Displayed sessions","zh":"显示的会话"},
   'ui.rechercher_dans_ce_projet': {"fr":"Rechercher dans ce projet","en":"Search this project","zh":"搜索该项目"},

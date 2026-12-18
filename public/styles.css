@@ -940,6 +940,14 @@ a.sidebar-settings {
 .mobile-menu {
   display: none;
 }
+.app-shell.sidebar-collapsed .sidebar {
+  display: none;
+}
+@media (min-width: 761px) {
+  .workspace-header > #toggle-sidebar {
+    display: flex;
+  }
+}
 .workspace-body {
   display: flex;
   flex: 1;
