@@ -1934,6 +1934,39 @@
               </div>
             </div>
             <p id="live-message-mode-error" class="form-error" role="alert" hidden></p>
+            <div class="settings-row">
+              <div>
+                <label for="compaction-threshold" data-i18n="compaction.thresholdLabel"
+                  >自动压缩阈值</label
+                >
+                <p data-i18n="compaction.thresholdNote">
+                  上下文占用达到所选比例时自动压缩。
+                </p>
+              </div>
+              <select id="compaction-threshold" disabled>
+                <option value="70" data-i18n="compaction.threshold70">70%</option>
+                <option value="80" data-i18n="compaction.threshold80">80%</option>
+                <option value="90" data-i18n="compaction.threshold90">90%</option>
+              </select>
+            </div>
+            <p id="compaction-threshold-error" class="form-error" role="alert" hidden></p>
+            <div class="settings-row">
+              <div>
+                <label for="compaction-keep-turns" data-i18n="compaction.keepTurnsLabel"
+                  >保留最近轮数</label
+                >
+                <p data-i18n="compaction.keepTurnsNote">
+                  压缩后保留最近 N 轮原文；0 轮表示只保留摘要。手动“立即压缩”也使用这个设置。
+                </p>
+              </div>
+              <select id="compaction-keep-turns" disabled>
+                <option value="0" data-i18n="compaction.keepTurns0">0 轮（仅摘要）</option>
+                <option value="1" data-i18n="compaction.keepTurns1">1 轮</option>
+                <option value="2" data-i18n="compaction.keepTurns2">2 轮</option>
+                <option value="3" data-i18n="compaction.keepTurns3">3 轮</option>
+              </select>
+            </div>
+            <p id="compaction-keep-turns-error" class="form-error" role="alert" hidden></p>
             <p class="settings-footnote" data-i18n="settings.models_note"></p>
           </section>
           <section

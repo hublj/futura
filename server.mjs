@@ -12,6 +12,11 @@ import { fileURLToPath } from 'node:url';
 import { isDirectInvocation } from './scripts/launcher-common.mjs';
 import { randomUUID } from 'node:crypto';
 import { createStore, HttpError, validateDirectory, cwdKey, validId, HOT_SESSIONS_DEFAULT } from './lib/store.mjs';
+import {
+  normalizeCompactionThreshold,
+  normalizeCompactionKeepTurns,
+  compactionPolicyOf,
+} from './lib/compaction-policy.mjs';
 import { parseHistoryLimit, pageHistoryMessages } from './lib/history-page.mjs';
 import { createWorktrees } from './lib/worktrees.mjs';
 import { createWorktreeRoutes } from './lib/worktree-routes.mjs';
@@ -361,6 +366,8 @@ export function createApp(options = {}) {
       subagentPromptMode: 'full',
       hotSessions: HOT_SESSIONS_DEFAULT,
       liveMessageMode: 'steer',
+      compactionThresholdPercent: normalizeCompactionThreshold(undefined),
+      compactionKeepRecentTurns: normalizeCompactionKeepTurns(undefined),
       computerBackend: 'native',
       computerModel: '',
       computerThinking: '',
@@ -494,6 +501,7 @@ export function createApp(options = {}) {
     if (!length) throw new HttpError(400, tr('server.la_demande_json_est_invalide'));
     return Buffer.concat(chunks);
   }
+  const compactionConfigFile = join(dataDir, 'compaction-settings.json');
   const runtime =
     options.runtime ||
     createAgentRuntime({
@@ -503,6 +511,7 @@ export function createApp(options = {}) {
       kernelRoot: process.env.PRIME_AGENT_GUI_KERNEL_ROOT,
       subagentPolicyFile: subagentDefaults.file,
       metricsDir: metrics.rawDir,
+      compactionConfigFile,
       evolutionConfigFile: join(dataDir, 'evolution-mode.json'),
       knowledge: { dataDir },
       roadmap: { config: roadmapBridge.config },
@@ -850,6 +859,22 @@ export function createApp(options = {}) {
   function applyHotSessionsPreferences(prefs) {
     return runtime.setResidentLimit?.(prefs?.hotSessions ?? HOT_SESSIONS_DEFAULT);
   }
+  // Engine compaction policy is read on demand by the loader. Atomic rename
+  // makes updates visible to new and already-resident sessions immediately.
+  let compactionConfigWrite = Promise.resolve();
+  async function applyCompactionPreferences(prefs) {
+    const payload = JSON.stringify(compactionPolicyOf(prefs), null, 2) + '\n';
+    const job = compactionConfigWrite
+      .catch(() => {})
+      .then(async () => {
+        await mkdir(dataDir, { recursive: true });
+        const temp = compactionConfigFile + '.tmp';
+        await writeFile(temp, payload, 'utf8');
+        await rename(temp, compactionConfigFile);
+      });
+    compactionConfigWrite = job;
+    return job;
+  }
   // The stored model must exist, be available and read images when metadata says so.
   async function setStudioPreferencesGuarded(body) {
     if (!body || typeof body !== 'object' || Array.isArray(body))
@@ -935,6 +960,13 @@ export function createApp(options = {}) {
         console.warn(`Evolution preferences: ${error.message}`),
       );
     if (Object.hasOwn(body, 'hotSessions')) applyHotSessionsPreferences(saved);
+    if (
+      Object.hasOwn(body, 'compactionThresholdPercent') ||
+      Object.hasOwn(body, 'compactionKeepRecentTurns')
+    )
+      await applyCompactionPreferences(saved).catch((error) =>
+        console.warn(`Compaction preferences: ${error.message}`),
+      );
     return saved;
   }
   function activeRuns() {
@@ -2718,6 +2750,7 @@ export function createApp(options = {}) {
     pushService,
     applyEvolutionPreferences,
     applyHotSessionsPreferences,
+    applyCompactionPreferences,
     close,
   };
 }
@@ -2760,6 +2793,11 @@ if (isDirectInvocation(import.meta.url)) {
     app.applyHotSessionsPreferences(await app.store.getStudioPreferences());
   } catch (error) {
     console.warn(`Hot sessions preferences: ${error.message}`);
+  }
+  try {
+    await app.applyCompactionPreferences(await app.store.getStudioPreferences());
+  } catch (error) {
+    console.warn(`Compaction preferences: ${error.message}`);
   }
   // B2: replay-or-rollback pending .pastudio imports before accepting traffic.
   await app.projectArchives.recoverPending().catch(() => {});

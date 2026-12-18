@@ -512,6 +512,26 @@ test('inspected artifact histories use a bounded LRU separate from the session l
   assert.notEqual(await f.store.inspectFile(paths[0]), oldest, 'oldest artifact is evicted at 200 entries');
 });
 
+test('compaction preferences default and validate allowed values', async (t) => {
+  const { store } = await fixture(t);
+  const defaults = await store.getStudioPreferences();
+  assert.equal(defaults.compactionThresholdPercent, 80);
+  assert.equal(defaults.compactionKeepRecentTurns, 2);
+  const saved = await store.setStudioPreferences({
+    compactionThresholdPercent: 70,
+    compactionKeepRecentTurns: 0,
+  });
+  assert.equal(saved.compactionThresholdPercent, 70);
+  assert.equal(saved.compactionKeepRecentTurns, 0);
+  for (const patch of [
+    { compactionThresholdPercent: 75 },
+    { compactionThresholdPercent: '80' },
+    { compactionKeepRecentTurns: 4 },
+    { compactionKeepRecentTurns: -1 },
+  ])
+    await assert.rejects(() => store.setStudioPreferences(patch), { status: 400 });
+});
+
 test('workspace initialization is single-flight and failed reads can retry', { timeout: 10000 }, async (t) => {
   const { store, options } = await fixture(t);
   const original = fsPromises.readFile;

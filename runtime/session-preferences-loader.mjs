@@ -11,4 +11,8 @@ if (packageRoot) {
   // Beta: implicit generation default follows model.maxTokens. Same scope,
   // inherited by both RPC and print workers (and their child processes).
   register('./model-output-budget.mjs', import.meta.url, { data });
+  // Studio settings: percentage auto-compaction threshold and turn-based
+  // recent-context retention. Same scope; reads its policy file on demand.
+  if (process.env.PRIME_STUDIO_COMPACTION_CONFIG)
+    register('./studio-compaction.mjs', import.meta.url, { data });
 }
