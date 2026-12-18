@@ -1033,6 +1033,35 @@ async fn desktop_quit(
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum TrayLanguage {
+    French,
+    English,
+    Chinese,
+}
+fn tray_language(locale: Option<&str>) -> TrayLanguage {
+    let locale = locale.unwrap_or("en").to_lowercase().replace('_', "-");
+    if locale.starts_with("fr") {
+        TrayLanguage::French
+    } else if locale.starts_with("zh") {
+        TrayLanguage::Chinese
+    } else {
+        TrayLanguage::English
+    }
+}
+/// Native tray menu labels: open, studio preferences, quit.
+fn tray_labels(locale: Option<&str>) -> (&'static str, &'static str, &'static str) {
+    match tray_language(locale) {
+        TrayLanguage::French => (
+            "Ouvrir le Studio",
+            "Préférences du Studio",
+            "Quitter l’application",
+        ),
+        TrayLanguage::Chinese => ("打开 Studio", "Studio 偏好设置", "退出 Studio"),
+        TrayLanguage::English => ("Open Studio", "Studio preferences", "Quit application"),
+    }
+}
+
 fn main() {
     // The updater enables reqwest's rustls-no-provider feature process-wide,
     // but initializes ring only when checking for updates. The notification
@@ -1283,43 +1312,11 @@ fn main() {
                     }
                 }
             }
-            let french = sys_locale::get_locale()
-                .unwrap_or_else(|| "en".into())
-                .to_lowercase()
-                .starts_with("fr");
-            let open = MenuItem::with_id(
-                app,
-                "open",
-                if french {
-                    "Ouvrir le Studio"
-                } else {
-                    "Open Studio"
-                },
-                true,
-                None::<&str>,
-            )?;
-            let settings = MenuItem::with_id(
-                app,
-                "settings",
-                if french {
-                    "Préférences du Studio"
-                } else {
-                    "Studio preferences"
-                },
-                true,
-                None::<&str>,
-            )?;
-            let quit = MenuItem::with_id(
-                app,
-                "quit",
-                if french {
-                    "Quitter l’application"
-                } else {
-                    "Quit application"
-                },
-                true,
-                None::<&str>,
-            )?;
+            let (open_label, settings_label, quit_label) =
+                tray_labels(sys_locale::get_locale().as_deref());
+            let open = MenuItem::with_id(app, "open", open_label, true, None::<&str>)?;
+            let settings = MenuItem::with_id(app, "settings", settings_label, true, None::<&str>)?;
+            let quit = MenuItem::with_id(app, "quit", quit_label, true, None::<&str>)?;
             let separator = PredefinedMenuItem::separator(app)?;
             let menu = Menu::with_items(app, &[&open, &settings, &separator, &quit])?;
             TrayIconBuilder::new()

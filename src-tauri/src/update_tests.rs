@@ -485,3 +485,27 @@ fn node_paths_drop_the_verbatim_prefix() {
     let unc = PathBuf::from(r"\\?\UNC\server\share\backend");
     assert_eq!(super::plain_path(unc.clone()), unc);
 }
+
+#[test]
+fn tray_menu_has_chinese_labels_and_preserves_french_and_english() {
+    assert_eq!(
+        super::tray_labels(Some("zh-CN")),
+        ("打开 Studio", "Studio 偏好设置", "退出 Studio")
+    );
+    assert_eq!(
+        super::tray_labels(Some("zh_TW")),
+        ("打开 Studio", "Studio 偏好设置", "退出 Studio")
+    );
+    assert_eq!(
+        super::tray_labels(Some("fr-FR")),
+        ("Ouvrir le Studio", "Préférences du Studio", "Quitter l’application")
+    );
+    assert_eq!(
+        super::tray_labels(Some("en-US")),
+        ("Open Studio", "Studio preferences", "Quit application")
+    );
+    assert_eq!(
+        super::tray_labels(None),
+        ("Open Studio", "Studio preferences", "Quit application")
+    );
+}
