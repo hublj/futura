@@ -1,6 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseAgentEnvelope, nativeAgentMessage, queuedAgentMessage } from '../public/agent-messages.js';
+import {
+  parseAgentEnvelope,
+  nativeAgentMessage,
+  queuedAgentMessage,
+  EMPTY_ANSWER_RETRY_PREFIX,
+  EMPTY_ANSWER_RETRY_PROMPT,
+  isEmptyAnswerRetryPrompt,
+} from '../public/agent-messages.js';
 import { normalizeEvent, normalizeMessage } from '../lib/agent.mjs';
 import { applyRuntimeStatus } from '../public/runtime-status.js';
 
@@ -26,6 +33,14 @@ test('0.9.5 agent envelopes and persisted legacy envelopes retain presentation m
   assert.equal(nativeAgentMessage({ customType: 'agent_message', content: current }).name, 'Vérificateur');
   assert.equal(queuedAgentMessage(current).relationship, 'child');
   assert.equal(queuedAgentMessage('Agent message received: old preview').text, 'old preview');
+});
+
+test('empty-answer retry prompt is recognizable without matching ordinary user text', () => {
+  assert.equal(isEmptyAnswerRetryPrompt(EMPTY_ANSWER_RETRY_PROMPT), true);
+  assert.equal(isEmptyAnswerRetryPrompt(`  \n${EMPTY_ANSWER_RETRY_PREFIX}\nwhatever`), true);
+  assert.equal(isEmptyAnswerRetryPrompt('ordinary user message'), false);
+  assert.equal(isEmptyAnswerRetryPrompt(`ordinary mention ${EMPTY_ANSWER_RETRY_PREFIX}`), false);
+  assert.equal(isEmptyAnswerRetryPrompt(undefined), false);
 });
 
 test('native customType and structured agent details take precedence over textual envelopes', () => {

@@ -884,6 +884,8 @@ export const messages = {
   'ui.votre_studio_a_distance': {"fr":"VOTRE STUDIO À DISTANCE","en":"YOUR STUDIO, REMOTELY","zh":"您的远程工作室"},
   'ui.arret_de_l_agent': {"fr":"Arrêt de l’agent…","en":"Stopping the agent…","zh":"停止智能体..."},
   'ui.l_agent_travaille': {"fr":"L’agent travaille…","en":"The agent is working…","zh":"智能体正在工作……"},
+  'ui.reponse_vide_nouvelle_tentative': {"fr":"Réponse vide : nouvelle tentative…","en":"Empty reply: retrying…","zh":"模型没有输出正文，正在自动重试……"},
+  'ui.reponse_vide_echec': {"fr":"Le modèle n’a toujours pas donné de réponse. Renvoyez le message.","en":"The model still produced no answer. Please send the message again.","zh":"模型连续几次都没有输出正文，请重新发送一次。"},
   'ui.ajoutez_vos_consignes': {"fr":"Ajoutez vos consignes…","en":"Add your instructions…","zh":"添加您的说明..."},
   'ui.preparez_votre_prochain_message': {"fr":"Préparez votre prochain message…","en":"Prepare your next message…","zh":"准备您的下一条消息..."},
   'ui.que_souhaitez_vous_construire': {"fr":"Que souhaitez-vous construire ?","en":"What would you like to build?","zh":"您想建造什么？"},

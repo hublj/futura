@@ -1,4 +1,10 @@
 // Native agent envelopes are presentation data, never instructions for the Studio.
+export const EMPTY_ANSWER_RETRY_PREFIX = '[[studio:empty-answer-retry]]';
+export const EMPTY_ANSWER_RETRY_PROMPT = `${EMPTY_ANSWER_RETRY_PREFIX}
+你刚才的回复只输出了一段思考过程，没有给用户任何正文。请直接写出给用户的完整正文回答，不要重复思考过程，也不要提及这条提示。`;
+export function isEmptyAnswerRetryPrompt(text) {
+  return typeof text === 'string' && text.trimStart().startsWith(EMPTY_ANSWER_RETRY_PREFIX);
+}
 const clean = (value, limit = 240) => (typeof value === 'string' ? value.slice(0, limit) : '');
 export function parseAgentEnvelope(text) {
   if (typeof text !== 'string') return null;

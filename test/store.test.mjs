@@ -476,6 +476,24 @@ test('conversation Git context and project HEAD are exposed for information', as
   assert.deepEqual(project.gitHead, { branch: 'main', commit: 'b'.repeat(40) });
 });
 
+test('hidden empty-answer retries keep the visible transcript clean', async (t) => {
+  const { store, native } = await fixture(t);
+  await native('empty-retry-history', [
+    message('u1', null, 'user', 'Answer me'),
+    message('a-empty', 'u1', 'assistant', [{ type: 'thinking', thinking: 'Only thinking' }], { stopReason: 'stop' }),
+    message('u-retry', 'a-empty', 'user', '[[studio:empty-answer-retry]]\nPlease write the answer.'),
+    message('a-final', 'u-retry', 'assistant', [{ type: 'text', text: 'Visible answer' }], { stopReason: 'stop' }),
+  ]);
+  const history = await store.history('empty-retry-history');
+  assert.deepEqual(
+    history.messages.map((m) => [m.id, m.role, m.text]),
+    [
+      ['u1', 'user', 'Answer me'],
+      ['a-final', 'assistant', 'Visible answer'],
+    ],
+  );
+});
+
 test('inspected artifact histories use a bounded LRU separate from the session listing', async (t) => {
   const f = await fixture(t);
   const dir = join(f.root, 'session-artifacts', 'root', 'children');

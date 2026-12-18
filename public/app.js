@@ -4668,6 +4668,24 @@ function applyRunEvent(run, e) {
       performancePopup?.ui.runDone();
       void finishRun(run, e);
       break;
+    case 'empty_retry':
+    case 'empty_retry_exhausted': {
+      // Drop the reasoning-only assistant turn (no visible text, no tool call)
+      // before the automatic continuation or the final failure notice.
+      for (let i = run.messages.length - 1; i >= 0; i--) {
+        const m = run.messages[i];
+        if (m.role !== 'assistant' || String(m.text || '').trim() || m.tools?.length) break;
+        run.messages.splice(i, 1);
+      }
+      run.currentMessage = null;
+      if (e.kind === 'empty_retry') {
+        run.statusLabel = tr('ui.reponse_vide_nouvelle_tentative');
+      } else {
+        run.statusLabel = tr('ui.reponse_vide_echec');
+        toast(() => tr('ui.reponse_vide_echec'), true);
+      }
+      break;
+    }
   }
   if (
     (e.kind === 'message' && (e.message?.role === 'assistant' || e.message?.customType === 'compaction')) ||
