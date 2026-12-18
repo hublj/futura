@@ -434,7 +434,8 @@ try {
   await expect(page.locator('#model-picker-provider')).toHaveText('anthropic');
   report.push('Recherche, sélection et favoris des modèles');
   await page.keyboard.press('Control+n');
-  await expect(page.locator('#model-picker-button')).toContainText('GPT-5.6 Luna');
+  await expect(page.locator('#model-picker-button')).toContainText('Claude Sonnet 4.6');
+  await expect(page.locator('#model-picker-provider')).toHaveText('anthropic');
   await expect(page.locator('#detail-session-id')).toBeHidden();
   expect(serial).toBe(0);
   await page.locator('#session-list').getByText('Conversation de démonstration', { exact: true }).click();
@@ -647,7 +648,7 @@ try {
   await expect(page.locator('#model-picker-button')).toContainText('Muse Spark 1.3 Free configuré');
   report.push('Configurateur générique, modèle principal natif et héritage fidèle des sous-agents');
 
-  // History keeps its own model; every entry point for a new conversation restores the configured default.
+  // History keeps its own model; new conversations follow the linked default.
   await page.locator('#project-list').getByText('Atelier', { exact: true }).click();
   await page
     .locator('#project-session-list')
@@ -663,16 +664,25 @@ try {
     await expect(page.locator('#model-picker-button')).toContainText('Gemini 3 Flash');
   };
   await chooseGemini();
+  await expect
+    .poll(async () => {
+      try {
+        return JSON.parse(await readFile(join(agentHome, 'settings.json'), 'utf8')).defaultModel;
+      } catch {
+        return null;
+      }
+    })
+    .toBe('gemini-3-flash');
   await page.locator('#new-session').click();
-  await expect(page.locator('#model-picker-button')).toContainText('Muse Spark 1.3 Free configuré');
+  await expect(page.locator('#model-picker-button')).toContainText('Gemini 3 Flash');
   await chooseGemini();
   await page.reload();
   await expect(page.locator('#welcome')).toBeVisible();
   await expect(page.locator('#model-picker-button')).toContainText('Gemini 3 Flash');
   await page.locator('#new-session').click();
-  await expect(page.locator('#model-picker-button')).toContainText('Muse Spark 1.3 Free configuré');
+  await expect(page.locator('#model-picker-button')).toContainText('Gemini 3 Flash');
   report.push(
-    'Nouvelles conversations et Ctrl+N utilisent le modèle configuré, sans modifier celui des historiques',
+    'Le choix du modèle dans la conversation met à jour le modèle par défaut ; les nouvelles conversations et Ctrl+N suivent ce défaut sans modifier les historiques',
   );
 
   if (!(await page.locator('#settings-dialog').isVisible())) await page.locator('#open-settings').click();

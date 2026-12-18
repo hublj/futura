@@ -1036,13 +1036,13 @@ async function saveGenerationSettings(patch, view = null) {
   ) {
     restoreGenerationSettings();
     toast(() => tr(state.readOnly ? 'ui.lecture_seule' : 'conversation.settingBusy'), true);
-    return;
+    return false;
   }
   const run = origin ? runForView(origin) : activeRun();
   if (isRunning(run) && ('model' in patch || 'allowQuestions' in patch || 'sharedMemories' in patch || !id || run.status !== 'running')) {
     restoreGenerationSettings();
     toast(() => tr('server.cette_session_travaille_deja'), true);
-    return;
+    return false;
   }
   // Binding guard: the view must still hold the captured binding. Session and
   // server writes below are id-keyed (safe anyway); DOM/global writes require it.
@@ -1065,7 +1065,7 @@ async function saveGenerationSettings(patch, view = null) {
       if (convViews) convViews.persist();
     }
     refreshPresetCards();
-    return;
+    return true;
   }
   const entry = { settings: { ...previous, ...patch } };
   generationPending.set(id, entry);
@@ -1084,17 +1084,19 @@ async function saveGenerationSettings(patch, view = null) {
       }
     }
     if (result.appliedToRun && run) run.thinking = confirmed.settings.thinking;
-    if (!bindingOk()) return;
+    if (!bindingOk()) return true;
     if (convViews && origin && convViews.isFocused(origin.id)) {
       selectedGeneration = { ...previous, ...confirmed.settings };
     }
     writeTripleToNodes(originNodes(), { ...previous, ...confirmed.settings });
     if (result.appliedToRun) toast(() => tr('conversation.thinkingApplied'));
+    return true;
   } catch (error) {
-    if (!bindingOk()) return;
+    if (!bindingOk()) return false;
     if (convViews && origin && convViews.isFocused(origin.id)) selectedGeneration = { ...previous };
     writeTripleToNodes(originNodes(), previous);
     toast(translateKnown(error.message), true);
+    return false;
   } finally {
     generationPending.delete(id);
     restoreGenerationSettings();
@@ -1111,7 +1113,10 @@ function setSelectedModel(value, persist = false, render = true, view = null) {
   const nodes =
     live && target && target.id !== PRIMARY_VIEW_ID && targetUnits?.nodes ? targetUnits.nodes : hostComposerNodes();
   paintModelControl(nodes, id);
-  if (persist) void saveGenerationSettings({ model: id }, view || undefined);
+  if (persist)
+    void saveGenerationSettings({ model: id }, view || undefined).then((saved) => {
+      if (saved) void syncDefaultModelFromComposer(id);
+    });
   if (render && $('model-dialog').open) renderModelList();
   renderConfigurationWarning();
 }
@@ -5297,11 +5302,70 @@ function saveDefaultModel(model) {
       const data = await api('/api/model-defaults', { method: 'POST', body: { model } });
       state.modelDefaults = { mainModel: data.mainModel, subagents: data.subagents };
       if (data.catalog) populateModels(data.catalog);
+      applyDefaultModelToComposer(data.mainModel ?? '');
     } finally {
       picker.disabled = false;
       renderModelDefaults();
     }
   });
+}
+// Composer pick -> global main default (settings dialog reads the same value).
+let composerDefaultSyncSeq = 0;
+async function syncDefaultModelFromComposer(model) {
+  if (state.readOnly) return;
+  const seq = ++composerDefaultSyncSeq;
+  try {
+    const data = await api('/api/model-defaults', { method: 'POST', body: { model } });
+    if (seq !== composerDefaultSyncSeq) return;
+    state.modelDefaults = { mainModel: data.mainModel, subagents: data.subagents };
+    if (data.catalog) populateModels(data.catalog);
+    renderModelDefaults();
+  } catch (error) {
+    if (seq !== composerDefaultSyncSeq) return;
+    modelSaveStatus('error', error);
+  }
+}
+// Settings default -> visible composer. New-chat drafts drop stale explicit
+// model overrides and follow the new default; a focused existing conversation
+// adopts it through the normal conversation-settings flow.
+function applyDefaultModelToComposer(model) {
+  if (!convViews || state.readOnly) return;
+  let draftsChanged = false;
+  for (const view of convViews.views.values()) {
+    if (view.sessionId || view.viewRunId) continue;
+    if (view.gen && Object.prototype.hasOwnProperty.call(view.gen, 'model')) {
+      delete view.gen.model;
+      draftsChanged = true;
+    }
+    if (view.units?.nodes) writeTripleToNodes(view.units.nodes, tripleForView(view));
+  }
+  if (draftsChanged) convViews.persist();
+  const focused = convViews.focused();
+  if (!focused) {
+    restoreGenerationSettings();
+    updateComposer();
+    return;
+  }
+  if (!focused.sessionId && !focused.viewRunId) {
+    restoreGenerationForView(focused);
+  } else {
+    const targetModel = model || '';
+    const current = tripleForView(focused).model || '';
+    if (current !== targetModel) {
+      const run = runForView(focused);
+      if (
+        !isRunning(run) &&
+        !state.sending &&
+        !focused.loading &&
+        !generationPending.has(focused.sessionId)
+      ) {
+        setSelectedModel(targetModel, false, true, focused);
+        void saveGenerationSettings({ model: targetModel }, focused);
+      }
+    }
+  }
+  updateComposer();
+  renderConfigurationWarning();
 }
 let customDraft;
 function clearCustomError() {
