@@ -46,7 +46,8 @@
     "targets": ["nsis"],
     "icon": ["icons/icon.ico", "icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png"],
     "resources": {
-      "../.desktop-build/": "backend/"
+      "../.desktop-build/": "backend/",
+      "WebView2Loader.dll": "./"
     },
     "publisher": "zerr0o",
     "copyright": "Copyright (c) zerr0o",
