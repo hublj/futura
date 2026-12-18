@@ -1,0 +1,545 @@
+/* R2 conversation sync shares the Preferences palette and row patterns. */
+.sync-field {
+  margin-bottom: 16px;
+}
+.sync-field label {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 6px;
+  line-height: 1.5;
+}
+.sync-field input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 10px;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 36px;
+  font: inherit;
+  font-size: 12px;
+}
+.sync-field .settings-footnote {
+  margin-top: 6px;
+}
+.sync-status {
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 16px 0 4px;
+}
+.sync-status[data-state='error'] {
+  color: var(--red);
+}
+.sync-status[data-state='running'] {
+  color: var(--accent);
+}
+.sync-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.project-sync-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 14px 0 4px;
+  cursor: pointer;
+}
+.project-sync-option input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+}
+
+/* Global sync status in the sidebar footer, next to the engine status. */
+.sync-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0 2px 13px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: left;
+}
+.sync-footer:hover {
+  color: var(--text);
+}
+.sync-footer:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.sync-footer[hidden] {
+  display: none;
+}
+#sync-footer-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sync-footer[data-state='pending'] {
+  color: var(--amber);
+}
+.sync-footer[data-state='error'] {
+  color: var(--red);
+}
+.sync-footer[data-state='syncing'] {
+  color: var(--accent);
+}
+.sync-footer[data-state='synced'] #sync-footer-dot {
+  background: var(--green);
+}
+.sync-footer[data-state='pending'] #sync-footer-dot {
+  background: var(--amber);
+}
+.sync-footer[data-state='syncing'] #sync-footer-dot {
+  background: var(--accent);
+  animation: pulse 1.7s ease-in-out infinite;
+}
+.sync-footer[data-state='error'] #sync-footer-dot {
+  background: var(--red);
+}
+
+/* Project folder badge: readable glyph in the bottom-right corner.
+   The folder and its color stay intact; the ring matches the sidebar. */
+.project-folder-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.sync-badge {
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: var(--sidebar, var(--bg));
+  box-shadow: 0 0 0 1.5px var(--sidebar, var(--bg));
+  pointer-events: none;
+}
+.sync-badge svg {
+  width: 9px;
+  height: 9px;
+  stroke-width: 2.4;
+}
+.sync-badge[data-state='synced'] {
+  color: var(--faint);
+}
+.sync-badge[data-state='pending'] {
+  color: var(--amber);
+}
+.sync-badge[data-state='syncing'] {
+  color: var(--accent);
+}
+.sync-badge[data-state='syncing'] svg {
+  animation: spin 0.85s linear infinite;
+}
+.sync-badge[data-state='error'] {
+  color: var(--red);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sync-footer[data-state='syncing'] #sync-footer-dot,
+  .sync-badge[data-state='syncing'] svg {
+    animation: none;
+  }
+}
+
+/* Per-conversation indicator in the conversation header. */
+.sync-header-state {
+  font-size: 10px;
+  line-height: 1.4;
+  white-space: nowrap;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: 20px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+}
+.sync-header-state[hidden] {
+  display: none;
+}
+.sync-header-state[data-state='synced'] {
+  color: var(--green);
+  border-color: #96bca530;
+  background: #96bca50a;
+}
+.sync-header-state[data-state='pending'] {
+  color: var(--amber);
+  border-color: #d9770630;
+  background: #d9770610;
+}
+.sync-header-state[data-state='checking'] {
+  color: var(--muted);
+  border-color: var(--line);
+  background: var(--surface);
+}
+.sync-header-state[data-state='excluded'] {
+  color: var(--faint);
+  border-color: var(--line-soft);
+  background: transparent;
+}
+
+/* Roadmap conflicts: amber warning lines with the kept file name. */
+.sync-roadmap-conflicts {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 0;
+}
+.sync-roadmap-conflicts[hidden] {
+  display: none;
+}
+.sync-roadmap-conflict {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  border: 1px solid #d9770630;
+  border-radius: 8px;
+  background: #d9770610;
+  color: var(--amber);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.sync-roadmap-conflict-path {
+  overflow-wrap: anywhere;
+  cursor: copy;
+}
+.sync-roadmap-conflict .secondary-button {
+  min-height: 32px;
+  padding: 5px 10px;
+  flex-shrink: 0;
+}
+.sync-footer[data-state='warning'] {
+  color: var(--amber);
+}
+.sync-footer[data-state='warning'] #sync-footer-dot {
+  background: var(--amber);
+}
+/* Status first, configuration folded below. */
+.sync-summary {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.sync-summary .sync-status {
+  margin: 0;
+  font-weight: 600;
+}
+.sync-config {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 4px 16px;
+}
+.sync-config[open] {
+  padding-bottom: 14px;
+}
+.sync-config > summary {
+  cursor: pointer;
+  padding: 10px 0;
+  font-weight: 600;
+}
+.sync-config .sync-actions {
+  justify-content: space-between;
+}
+
+/* Linked projects between PCs (Preferences > Synchronisation). */
+.sync-projects {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  background: var(--surface);
+}
+.sync-projects[hidden] {
+  display: none;
+}
+.sync-projects h4 {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+.sync-projects select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 10px;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 36px;
+  font: inherit;
+  font-size: 12px;
+}
+.sync-project-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-top: 1px solid var(--line-soft, var(--line));
+}
+.sync-project-row:first-of-type {
+  border-top: 0;
+}
+.sync-project-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.sync-project-name {
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.sync-project-git,
+.sync-project-devices {
+  font-size: 11px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.sync-project-state {
+  font-size: 12px;
+  text-align: right;
+}
+.sync-project-link {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+.sync-project-link input {
+  width: 220px;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 7px 10px;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 34px;
+  font: inherit;
+  font-size: 12px;
+}
+#project-form .sync-field select,
+#sync-link-dialog select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 10px;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 36px;
+  font: inherit;
+  font-size: 12px;
+}
+#project-form .sync-field {
+  margin: 12px 0 4px;
+}
+#project-form .sync-field label,
+#sync-link-dialog label {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+#sync-link-current {
+  font-size: 12px;
+  margin: 0 0 10px;
+}
+#sync-link-dialog select {
+  margin-bottom: 14px;
+}
+@media (max-width: 700px) {
+  .sync-project-state {
+    text-align: left;
+  }
+  .sync-project-link {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+}
+
+/* Device color picker: same swatch component style as the project menu color group. */
+.sync-device-colors {
+  padding: 2px 0 0;
+}
+.sync-device-colors .project-color-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.sync-device-colors .project-color-swatch {
+  width: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: none;
+  cursor: pointer;
+}
+.sync-device-colors .project-color-swatch:hover {
+  border-color: var(--muted);
+}
+.sync-device-colors .project-color-swatch.selected {
+  border-color: var(--text);
+}
+.sync-device-colors .project-color-swatch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.sync-device-colors .project-color-swatch:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.sync-device-colors .project-color-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--swatch, transparent);
+  border: 1px solid var(--line);
+  position: relative;
+  display: inline-block;
+}
+.sync-device-colors .project-color-swatch.is-transparent .project-color-dot {
+  background: transparent;
+  border-style: dashed;
+}
+.sync-device-colors .project-color-swatch.is-transparent .project-color-dot::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 50%;
+  height: 1px;
+  background: var(--muted);
+  transform: rotate(-45deg);
+}
+.sync-device-block {
+  margin: 14px 0 4px;
+}
+#sync-device-color-label {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 6px;
+  line-height: 1.5;
+}
+
+/* Devices seen across PCs, under Projets synchronises. */
+#sync-devices-wrap {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-soft, var(--line));
+}
+#sync-devices-wrap h5 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+#sync-devices-list {
+  display: grid;
+  gap: 6px;
+}
+.sync-device-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  min-width: 0;
+}
+.sync-device-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+  border: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.sync-device-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sync-device-self {
+  color: var(--faint);
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+/* Conversation origin marker: a small monitor glyph tinted with the device
+   color. Never a plain colored dot, so it cannot be confused with the
+   activity dots (running, unread, question), the pin or the row menu. */
+.session-origin {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.session-origin svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  opacity: 0.9;
+}
+.sync-origin-state {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.sync-origin-state[hidden] {
+  display: none;
+}
+.sync-origin-state svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Session panel: recorded Git state, local comparison underneath. */
+.session-properties dd.detail-git {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+}
+.detail-git-local {
+  color: var(--muted);
+  font-size: 0.92em;
+}
+.detail-git-local:empty {
+  display: none;
+}
+.session-properties .detail-git-align-row {
+  display: flex;
+  justify-content: flex-end;
+}
+.detail-git-align-row .primary-button {
+  min-height: 32px;
+  padding: 6px 14px;
+  font-size: 0.92em;
+}

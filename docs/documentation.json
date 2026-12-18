@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "languages": ["fr", "en"],
+  "pages": [
+    {
+      "id": "computer-use",
+      "fr": "docs/computer-use.md",
+      "en": "docs/en/computer-use.md",
+      "reviewed": {
+        "fr": "86693496a2413d31158d546a72df0142b54a0a84c7f3b02bc029f34723f8e044",
+        "en": "f79d07fe04f04cf74eca418bdbcd3bb52be85cf0951f454e20a924d630854e1a"
+      }
+    },
+    {
+      "id": "roadmap",
+      "fr": "docs/roadmap.md",
+      "en": "docs/en/roadmap.md",
+      "reviewed": {
+        "fr": "fc37fccee64cd16b30517d8f5375d1b26385bc4a806d655e432ddea4485073c8",
+        "en": "9201e50bda5f0e4aed8ee947f841474e8861672c10006e634acfa6c2868b3b3b"
+      }
+    },
+    {
+      "id": "desktop",
+      "fr": "docs/desktop.md",
+      "en": "docs/en/desktop.md",
+      "reviewed": {
+        "fr": "96d078c7b646799f96ff26b47db95a737c1eccf3caa7ec1b5ce625f2c0a445fc",
+        "en": "7fedbb5046ecae1e7715f99798e99b0de0ee76e64bb403287ff72786c64a9d0b"
+      }
+    },
+    {
+      "id": "readme",
+      "fr": "README.fr.md",
+      "en": "README.md",
+      "reviewed": {
+        "fr": "1cdc2d5bd6995b07437df1eecfab794f3928ce1498a4be235e722f6227d9b345",
+        "en": "3937e3b4e999dd6f11638e7898ad188acd76014b6e7c80c09a9d75a4d21d0fa1"
+      }
+    },
+    {
+      "id": "changelog",
+      "fr": "docs/changelog.md",
+      "en": "docs/en/changelog.md",
+      "reviewed": {
+        "fr": "62508de717937d9eedb1f337ba2e015dcf9232c8c9a7c78f5665b8306f2f1dde",
+        "en": "d8caaa3916fb0dbeda8df2b42ec3a4526a97dc63be00cf494e713327e6d09439"
+      }
+    },
+    {
+      "id": "commands",
+      "fr": "docs/commands.md",
+      "en": "docs/en/commands.md",
+      "reviewed": {
+        "fr": "a845ebd3468640e36595bfc0263868809e8d7ced7d2d8af8153167b4f78fc922",
+        "en": "ebe03a9bf2a7083ef2c468b753f6f04ff6c62d2e02a90ef14eeb5970b2d6d19b"
+      }
+    },
+    {
+      "id": "configuration",
+      "fr": "docs/configuration.md",
+      "en": "docs/en/configuration.md",
+      "reviewed": {
+        "fr": "f4ed49d10f0b05fd3b72b1a5c4896ee5b64e98626604dc2638d939d8837192e8",
+        "en": "a3ebb62476b36e839e1a81bde428e62e80fc678ccf60e7709bb3c757f1f4c5f5"
+      }
+    },
+    {
+      "id": "development",
+      "fr": "docs/development.md",
+      "en": "docs/en/development.md",
+      "reviewed": {
+        "fr": "02588d4347483bf08d659e7a9177948f314dd274df10d5ee767d1c602ce756f7",
+        "en": "741b55eff8e6b023ec412829e8102fa67448a8f39622da5953a9f80b9ef0eb6f"
+      }
+    },
+    {
+      "id": "inspector",
+      "fr": "docs/inspector.md",
+      "en": "docs/en/inspector.md",
+      "reviewed": {
+        "fr": "c5f1b855f7e50fb4e075825aee8018f44c0a6ef76eea73fae63c79d489b9c939",
+        "en": "ce5a6f406b6f94f34ddbaab3ec9dad1ef5accfd20c734c9c10e2a5eaaebac554"
+      }
+    },
+    {
+      "id": "lan",
+      "fr": "docs/lan.md",
+      "en": "docs/en/lan.md",
+      "reviewed": {
+        "fr": "fc3a35134c13d44c83069b97c2a0392c8281d8798e3c10d3d59c08c893d8f47e",
+        "en": "fad369a89793ca5216f26340e087dabb6a4b1be0131147bbbb9a738d3abeb71f"
+      }
+    },
+    {
+      "id": "mcp",
+      "fr": "docs/mcp.md",
+      "en": "docs/en/mcp.md",
+      "reviewed": {
+        "fr": "096872c9b5546577f12289c46002c51a45330528a1860cb5370be1a8da26f4c5",
+        "en": "df40190131b2c75c90624070215ca901c9830c136549c7734501e6658c7256b4"
+      }
+    },
+    {
+      "id": "providers",
+      "fr": "docs/providers.md",
+      "en": "docs/en/providers.md",
+      "reviewed": {
+        "fr": "45b3d12d839a161a58cb848b2bb269fdca38691ce759402c0b38f64a04d2ae46",
+        "en": "4f344d23ec7f3b2cca01eb6ca749574ef6a4b83e303275958d3b7ad7b9e68a0c"
+      }
+    },
+    {
+      "id": "pwa",
+      "fr": "docs/pwa.md",
+      "en": "docs/en/pwa.md",
+      "reviewed": {
+        "fr": "6c7b923ed49de085a9cba29350a03b3e2f7e416b5c6f9e088ee014660eccc459",
+        "en": "b06a1f674d0e560d82803f34aa5d9c47a4236b7d022c2e3b3973b6560d506604"
+      }
+    },
+    {
+      "id": "translations",
+      "fr": "docs/translations.md",
+      "en": "docs/en/translations.md",
+      "reviewed": {
+        "fr": "ee401ba46a9194e2a2a22d9a38b9ab04f3bcc177c932e02e8939ef27887f475a",
+        "en": "d69f2f6b82cb2f1873d6a80ee83225ec0063ea25f17a9fdfc9f22ff29320881d"
+      }
+    },
+    {
+      "id": "navigation",
+      "fr": "docs/navigation.md",
+      "en": "docs/en/navigation.md",
+      "reviewed": {
+        "fr": "2ee62f09e0d87910bc626a41f79fb3b7ac71ae6f5041f4d532ab28f2a9328a9a",
+        "en": "ba768e055cda520b05acf277062e460a3fe0bff73ab7b5882822202c25cf665f"
+      }
+    },
+    {
+      "id": "knowledge",
+      "fr": "docs/knowledge.md",
+      "en": "docs/en/knowledge.md",
+      "reviewed": {
+        "fr": "fefe011a891c9a65f6212e69e5d9a2cbc6d11ed4401186ffb9a2ffa0882dcc53",
+        "en": "b7e8ced582fadc2ed932492485e6046dd798f869847c36bd1185e685482703f0"
+      }
+    },
+    {
+      "id": "api",
+      "fr": "docs/api.md",
+      "en": "docs/en/api.md",
+      "reviewed": {
+        "fr": "f8b55465c5c7e582a084df239093b66d47d8f5318684cea5a6469c09670635a9",
+        "en": "64e940b28470b04c2bdb5c7087067699432a0c9635ad035cf2c49d97898b7c85"
+      }
+    },
+    {
+      "id": "voice",
+      "fr": "docs/voice.md",
+      "en": "docs/en/voice.md",
+      "reviewed": {
+        "fr": "a89af2b81deab051d39b88fd86471827cace1f161328da992ba87f31417fbe77",
+        "en": "8c2496868c8db0dc707f0573767de9c0345fd4c7775bac71adab6d9d5e5019d6"
+      }
+    }
+  ]
+}

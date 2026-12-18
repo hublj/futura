@@ -1,0 +1,3293 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"
+    />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#1b1c1e" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Prime Agent" />
+    <title>Prime Agent Studio</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/prime-agent.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/prime-agent-192.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/assets/prime-agent-512.png" />
+    <link rel="alternate icon" type="image/png" sizes="256x256" href="/assets/prime-agent.png" />
+    <link rel="shortcut icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/prime-agent-180.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <script src="/public/theme.js"></script>
+    <script src="/public/viewport.js" defer></script>
+    <link rel="stylesheet" href="/public/styles.css" />
+    <link rel="stylesheet" href="/public/tags.css" />
+    <link rel="stylesheet" href="/public/presets.css" />
+    <link rel="stylesheet" href="/public/conversation.css" />
+    <link rel="stylesheet" href="/public/live-messages.css" />
+    <link rel="stylesheet" href="/public/images.css" />
+    <link rel="stylesheet" href="/public/questions.css" />
+    <link rel="stylesheet" href="/public/pwa.css" />
+    <link rel="stylesheet" href="/public/mcp.css" />
+    <link rel="stylesheet" href="/public/providers.css" />
+    <link rel="stylesheet" href="/public/commands.css" />
+    <link rel="stylesheet" href="/public/inspector.css" />
+    <link rel="stylesheet" href="/public/performance.css" />
+    <link rel="stylesheet" href="/public/explorer.css" />
+    <link rel="stylesheet" href="/public/docking.css" />
+    <link id="cvw-stylesheet" rel="stylesheet" href="/public/conversation-views.css" />
+    <link rel="stylesheet" href="/public/conversation-picker.css" />
+    <link rel="stylesheet" href="/public/session-wheel.css" />
+    <link rel="stylesheet" href="/public/settings.css" />
+    <link rel="stylesheet" href="/public/sync-settings.css" />
+    <link rel="stylesheet" href="/public/worktrees.css" />
+    <link rel="stylesheet" href="/public/computer-use.css" />
+    <link rel="stylesheet" href="/public/browser.css" />
+    <link rel="stylesheet" href="/public/git-panel.css" />
+    <link rel="stylesheet" href="/public/files-workspace.css" />
+    <link rel="stylesheet" href="/public/code-highlight.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#composer" data-i18n="ui.aller_au_message">Aller au message</a>
+    <div id="mobile-backdrop" class="mobile-backdrop" hidden></div>
+    <div class="app-shell">
+      <aside
+        id="sidebar"
+        class="sidebar"
+        aria-label="Projets et sessions"
+        data-i18n-aria-label="ui.projets_et_sessions"
+      >
+        <a
+          href="/"
+          class="brand"
+          aria-label="Prime Agent Studio, accueil"
+          data-i18n-aria-label="ui.prime_agent_studio_accueil"
+          ><span class="brand-mark" aria-hidden="true"
+            ><svg viewBox="0 0 32 32" fill="none">
+              <path
+                d="M9 24V8h10a6 6 0 0 1 0 12h-5v4M14 13h5a1 1 0 1 1 0 2h-5v-2Z"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linejoin="round"
+              /></svg></span
+          ><span class="brand-name">prime<span class="brand-sub">AGENT STUDIO</span></span
+          ><span class="local-pill" data-i18n="ui.local">LOCAL</span></a
+        >
+        <div class="sidebar-top">
+          <button id="new-project" class="new-session-button">
+            <span data-icon="plus"></span><span data-i18n="projects.new_project">Nouveau projet</span></button
+          ><button id="new-session" type="button">
+            <span data-icon="plus"></span><span data-i18n="ui.nouvelle_session">Nouvelle session</span
+            ><kbd>Ctrl N</kbd></button
+          ><label class="search-field"
+            ><span data-icon="search"></span
+            ><input
+              id="session-search"
+              type="search"
+              placeholder="Rechercher une session"
+              data-i18n-placeholder="ui.rechercher_une_session"
+              aria-label="Rechercher une session"
+              data-i18n-aria-label="ui.rechercher_une_session"
+            /><kbd>Ctrl K</kbd></label
+          >
+        </div>
+        <div class="sidebar-section-heading workspace-heading">
+          <button id="workspace-question-alert" type="button" class="workspace-question-alert" hidden>
+            ?</button
+          ><span id="session-list-label" data-i18n="ui.espace_de_travail_2">ESPACE DE TRAVAIL</span>
+          <div class="workspace-heading-actions">
+            <button
+              id="show-archived"
+              class="icon-button small"
+              title="Afficher les sessions archivées"
+              data-i18n-title="ui.afficher_les_sessions_archivees"
+              aria-label="Afficher les sessions archivées"
+              data-i18n-aria-label="ui.afficher_les_sessions_archivees"
+              aria-pressed="false"
+              data-icon="archive"
+            ></button>
+            <button
+              id="add-project"
+              class="icon-button small"
+              title="Ajouter un projet"
+              data-i18n-title="ui.ajouter_un_projet"
+              aria-label="Ajouter un projet"
+              data-i18n-aria-label="ui.ajouter_un_projet"
+              data-icon="plus"
+            ></button>
+          </div>
+        </div>
+        <nav
+          id="project-list"
+          class="project-list"
+          aria-label="Projets et sessions"
+          data-i18n-aria-label="ui.projets_et_sessions"
+        >
+          <div id="session-list" class="session-list">
+            <div class="skeleton skeleton-project"></div>
+            <div class="skeleton skeleton-session short"></div>
+          </div>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="runtime-status">
+            <span id="connection-dot" class="status-dot waiting"></span
+            ><span id="connection-label" data-i18n="ui.connexion">Connexion…</span
+            ><span id="cli-version" class="version-label"></span>
+          </div>
+          <button id="sync-footer" class="sync-footer" type="button" hidden>
+            <span id="sync-footer-dot" class="status-dot" aria-hidden="true"></span
+            ><span id="sync-footer-label"></span>
+          </button>
+          <button
+            id="pwa-install"
+            class="sidebar-settings pwa-install"
+            type="button"
+            data-i18n="ui.installer_le_studio"
+          >
+            Installer le Studio
+          </button>
+          <a id="open-machines" class="sidebar-settings" href="/public/machines.html#list" hidden>
+            <span data-icon="monitor"></span><span data-i18n="machines.title">Machines</span>
+          </a>
+          <div class="sidebar-settings-row">
+            <button id="open-settings" class="sidebar-settings">
+              <span data-icon="settings"></span><span data-i18n="ui.preferences">Préférences</span
+              ><span class="settings-shortcut" id="studio-version"></span>
+            </button>
+            <button id="update-available" class="update-available" type="button" hidden>
+              <span data-icon="download"></span
+              ><span data-i18n="updates.available_footer">Mise à jour disponible</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+      <main class="workspace">
+        <header class="workspace-header">
+          <button
+            id="toggle-sidebar"
+            class="icon-button mobile-menu"
+            aria-label="Afficher les projets"
+            data-i18n-aria-label="ui.afficher_les_projets"
+            data-icon="menu"
+          ></button>
+          <div class="breadcrumb">
+            <div class="navigation-history">
+              <button id="nav-back" class="icon-button" type="button" data-icon="arrow-left" aria-label="Previous conversation" data-i18n-aria-label="navigation.back_aria" disabled></button>
+              <button id="nav-forward" class="icon-button" type="button" data-icon="arrow-right" aria-label="Next conversation" data-i18n-aria-label="navigation.forward_aria" disabled></button>
+            </div>
+            <span class="breadcrumb-icon" data-icon="folder"></span
+            ><button id="header-project" class="breadcrumb-project" type="button">
+              <span data-i18n="ui.espace_de_travail">Espace de travail</span></button
+            ><span class="breadcrumb-separator">/</span
+            ><span id="header-session" data-i18n="ui.nouvelle_session">Nouvelle session</span>
+          </div>
+          <div class="header-actions">
+            <span id="sync-header-state" class="sync-header-state" role="status" hidden></span>
+            <span id="sync-origin-state" class="sync-origin-state" role="img" hidden></span>
+            <span id="session-state" class="session-state" hidden></span>
+            <div id="computer-use" class="computer-use" hidden>
+              <button id="computer-use-toggle" class="computer-use-toggle" type="button" aria-pressed="false">
+                <span id="computer-use-dot" class="computer-use-dot" aria-hidden="true"></span
+                ><span id="computer-use-label" data-i18n="computer.label">Computer Use</span>
+              </button>
+              <button
+                id="computer-use-stop"
+                class="computer-use-stop"
+                type="button"
+                data-i18n="computer.stop"
+                hidden
+              >
+                Arrêter Computer Use
+              </button>
+            </div>
+            <button
+              id="open-roadmap"
+              class="roadmap-button"
+              aria-label="Roadmap du projet"
+              title="Roadmap du projet"
+              data-i18n-aria-label="roadmap.open"
+              data-i18n-title="roadmap.open"
+              aria-controls="roadmap-panel"
+              disabled
+            >
+              <span data-icon="map" aria-hidden="true"></span><span class="roadmap-label">Roadmap</span
+              ><span id="roadmap-progress" class="roadmap-progress" hidden></span>
+            </button>
+            <button
+              id="open-docking"
+              class="icon-button"
+              type="button"
+              aria-label="Agencement"
+              title="Agencement"
+              data-i18n-aria-label="docking.title"
+              data-i18n-title="docking.title"
+              aria-haspopup="dialog"
+              aria-controls="docking-settings"
+              aria-expanded="false"
+              data-icon="layout"
+            ></button>
+            <button
+              id="toggle-details"
+              class="icon-button"
+              aria-label="Masquer le contexte"
+              data-i18n-aria-label="ui.masquer_le_contexte"
+              title="Masquer le contexte"
+              data-i18n-title="ui.masquer_le_contexte"
+              aria-pressed="true"
+              data-icon="panel"
+            ></button>
+          </div>
+        </header>
+        <div id="worktree-banner" class="worktree-banner" role="status" hidden>
+          <strong data-i18n="worktrees.bandeau_tache">Worktree</strong>
+          <span class="wt-lines"
+            ><code id="worktree-banner-branch"></code><code id="worktree-banner-path" class="wt-path"></code
+          ></span>
+          <span class="wt-spacer"></span>
+          <button
+            id="worktree-banner-copy"
+            class="wt-button"
+            type="button"
+            data-i18n="worktrees.copier_chemin"
+            data-i18n-aria-label="worktrees.copier_chemin"
+          >
+            Copier le chemin du dossier
+          </button>
+          <button
+            id="worktree-banner-button"
+            class="wt-button"
+            type="button"
+            data-i18n="worktrees.voir_tache"
+          >
+            Ouvrir le diff
+          </button>
+        </div>
+        <div id="configuration-warning" class="configuration-warning" role="status" hidden>
+          <span id="configuration-warning-text"></span>
+          <button id="configuration-provider-action" data-i18n="configuration.connect">
+            Configurer un fournisseur
+          </button>
+          <button id="configuration-model-action" data-i18n="configuration.choose">Choisir un modèle</button>
+          <button
+            id="configuration-components-action"
+            type="button"
+            data-i18n="configuration.components"
+            data-i18n-aria-label="configuration.components_hint"
+            data-i18n-title="configuration.components_hint"
+            aria-label="Ouvrir les réglages de l’application pour préparer Prime Agent, uv et Python (aucune installation automatique)"
+            title="Ouvrir les réglages de l’application pour préparer Prime Agent, uv et Python (aucune installation automatique)"
+            hidden
+          >
+            Configurer les composants
+          </button>
+        </div>
+        <div id="remote-view-banner" class="remote-view-banner" role="status" hidden>
+          <span data-icon="monitor"></span>
+          <span
+            ><span id="remote-view-label" data-i18n="ui.studio_a_distance">Studio à distance</span>
+            <span id="remote-view-detail" class="remote-view-detail" data-i18n="ui.controle_complet"
+              >· contrôle complet</span
+            ></span
+          >
+        </div>
+        <div id="global-banner" class="global-banner" role="status" hidden>
+          <span id="global-banner-text"></span
+          ><button
+            id="global-banner-components"
+            type="button"
+            data-i18n="configuration.components"
+            data-i18n-aria-label="configuration.components_hint"
+            data-i18n-title="configuration.components_hint"
+            aria-label="Ouvrir les réglages de l’application pour préparer Prime Agent, uv et Python (aucune installation automatique)"
+            title="Ouvrir les réglages de l’application pour préparer Prime Agent, uv et Python (aucune installation automatique)"
+            hidden
+          >
+            Configurer les composants
+          </button>
+        </div>
+        <div id="update-banner" class="update-banner" role="status" hidden>
+          <span id="update-banner-text"></span>
+          <button
+            id="update-banner-action"
+            type="button"
+            class="secondary-button"
+            data-i18n="components.banner_action"
+          >
+            Ouvrir les mises à jour
+          </button>
+          <button
+            id="update-banner-dismiss"
+            type="button"
+            class="secondary-button"
+            data-i18n="components.banner_dismiss"
+          >
+            Plus tard
+          </button>
+        </div>
+        <div class="workspace-body">
+          <section class="conversation-column" aria-label="Conversation">
+            <div id="conversation-scroll" class="conversation-scroll" tabindex="-1">
+              <section
+                id="project-overview"
+                class="project-overview"
+                aria-labelledby="project-overview-title"
+                hidden
+              >
+                <div class="project-overview-eyebrow">
+                  <span data-icon="folder"></span><span data-i18n="ui.votre_projet">VOTRE PROJET</span>
+                </div>
+                <div class="project-overview-heading">
+                  <div>
+                    <h1 id="project-overview-title" tabindex="-1" data-i18n="ui.sessions_du_projet">
+                      Sessions du projet
+                    </h1>
+                    <p id="project-session-count" class="project-session-count"></p>
+                  </div>
+                  <button id="project-new-session" class="primary-button" type="button">
+                    <span data-icon="plus"></span
+                    ><span data-i18n="ui.nouvelle_session">Nouvelle session </span>
+                  </button>
+                </div>
+                <p
+                  class="project-overview-description"
+                  data-i18n="ui.retrouvez_une_conversation_et_reprenez_la_ou_vous_en_etiez"
+                >
+                  Retrouvez une conversation et reprenez là où vous en étiez.
+                </p>
+                <button
+                  id="project-knowledge"
+                  class="text-button project-knowledge-action"
+                  type="button"
+                  data-i18n="knowledge.open"
+                >
+                  Connaissances du projet
+                </button>
+                <div class="project-overview-toolbar">
+                  <button id="project-roadmap" class="text-button" type="button" data-i18n="roadmap.open">
+                    Roadmap du projet
+                  </button>
+                  <div
+                    class="project-session-filters"
+                    role="group"
+                    aria-label="Sessions affichées"
+                    data-i18n-aria-label="ui.sessions_affichees"
+                  >
+                    <button
+                      id="project-show-recent"
+                      type="button"
+                      aria-pressed="true"
+                      data-i18n="ui.recentes"
+                    >
+                      Récentes
+                    </button>
+                    <button
+                      id="project-show-archived"
+                      type="button"
+                      aria-pressed="false"
+                      data-i18n="ui.archivees"
+                    >
+                      Archivées
+                    </button>
+                  </div>
+                  <label class="search-field project-session-search"
+                    ><span data-icon="search"></span
+                    ><input
+                      id="project-session-search"
+                      type="search"
+                      placeholder="Rechercher dans ce projet"
+                      data-i18n-placeholder="ui.rechercher_dans_ce_projet"
+                      aria-label="Rechercher dans ce projet"
+                      data-i18n-aria-label="ui.rechercher_dans_ce_projet"
+                  /></label>
+                </div>
+                <div
+                  id="project-session-list"
+                  class="project-session-list"
+                  aria-label="Sessions de ce projet"
+                  data-i18n-aria-label="ui.sessions_de_ce_projet"
+                ></div>
+              </section>
+              <div id="welcome" class="welcome">
+                <div class="welcome-eyebrow">
+                  <span class="eyebrow-line"></span
+                  ><span data-i18n="ui.de_l_idee_au_code">DE L’IDÉE AU CODE</span>
+                </div>
+                <div class="welcome-symbol" aria-hidden="true">
+                  <svg viewBox="0 0 80 80" fill="none">
+                    <rect
+                      x="11.5"
+                      y="11.5"
+                      width="57"
+                      height="57"
+                      rx="17"
+                      stroke="currentColor"
+                      opacity=".3"
+                    />
+                    <path
+                      d="M25 54V26h18a10 10 0 0 1 0 20h-9v8M34 34h9a2 2 0 0 1 0 4h-9v-4Z"
+                      stroke="currentColor"
+                      stroke-width="3"
+                      stroke-linejoin="round"
+                    />
+                    <path d="m62 10 2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z" fill="currentColor" />
+                  </svg>
+                </div>
+                <h1>
+                  <span data-i18n="ui.un_nouvel_elan">Un nouvel élan</span><br /><span
+                    data-i18n="ui.pour_vos_projets"
+                    >pour vos projets.</span
+                  >
+                </h1>
+                <p class="welcome-description">
+                  <span data-i18n="ui.un_agent_votre_code_et_toutes_vos_idees">
+                    Un agent, votre code et toutes vos idées.</span
+                  ><br /><span data-i18n="presets.tip"
+                    >Choisissez un preset ou commencez à écrire.
+                  </span>
+                </p>
+                <div id="welcome-project" class="welcome-project">
+                  <span data-icon="folder"></span
+                  ><span data-i18n="ui.ajoutez_un_projet_pour_commencer_2"
+                    >Ajoutez un projet pour commencer</span
+                  >
+                </div>
+                <div class="preset-grid" role="group" aria-label="Presets" data-i18n-aria-label="presets.title"></div>
+                <section class="setup-gate" hidden>
+                  <div class="welcome-eyebrow">
+                    <span class="eyebrow-line"></span
+                    ><span data-i18n="setup.eyebrow">CONFIGURATION REQUISE</span>
+                  </div>
+                  <h2 class="setup-gate-title" data-i18n="setup.title">Avant votre premier message</h2>
+                  <p class="setup-gate-note" data-i18n="setup.note">
+                    Connectez un fournisseur, puis choisissez les modèles de l’agent principal et des
+                    sous-agents.
+                  </p>
+                  <ol class="setup-gate-steps">
+                    <li class="setup-gate-step" data-setup-step="provider">
+                      <span class="setup-gate-marker" aria-hidden="true"
+                        ><span class="setup-gate-number">1</span
+                        ><span class="setup-gate-check" data-icon="check"></span
+                      ></span>
+                      <span class="setup-gate-body"
+                        ><strong data-i18n="setup.provider_title">Connecter un fournisseur</strong
+                        ><span class="setup-gate-detail"></span
+                      ></span>
+                      <span class="setup-gate-actions"
+                        ><button type="button" data-setup-action="provider"></button
+                      ></span>
+                    </li>
+                    <li class="setup-gate-step" data-setup-step="main">
+                      <span class="setup-gate-marker" aria-hidden="true"
+                        ><span class="setup-gate-number">2</span
+                        ><span class="setup-gate-check" data-icon="check"></span
+                      ></span>
+                      <span class="setup-gate-body"
+                        ><strong data-i18n="setup.main_title">Modèle de l’agent principal</strong
+                        ><span class="setup-gate-detail"></span
+                      ></span>
+                      <span class="setup-gate-actions"
+                        ><button type="button" data-setup-action="main"></button
+                      ></span>
+                    </li>
+                    <li class="setup-gate-step" data-setup-step="subagent">
+                      <span class="setup-gate-marker" aria-hidden="true"
+                        ><span class="setup-gate-number">3</span
+                        ><span class="setup-gate-check" data-icon="check"></span
+                      ></span>
+                      <span class="setup-gate-body"
+                        ><strong data-i18n="setup.subagent_title">Modèle des sous-agents</strong
+                        ><span class="setup-gate-detail"></span
+                      ></span>
+                      <span class="setup-gate-actions"
+                        ><button type="button" data-setup-action="subagent-same"></button
+                        ><button type="button" data-setup-action="subagent"></button
+                      ></span>
+                    </li>
+                  </ol>
+                </section>
+              </div>
+              <div
+                id="messages"
+                class="messages"
+                aria-live="polite"
+                aria-relevant="additions"
+                aria-label="Messages"
+                data-i18n-aria-label="common.messages"
+              ></div>
+              <div id="interactive-questions" class="questions"></div>
+              <div id="conversation-loading" class="conversation-loading" hidden>
+                <span class="spinner"></span
+                ><span data-i18n="ui.chargement_de_la_session">Chargement de la session… </span>
+              </div>
+            </div>
+            <button
+              id="scroll-bottom"
+              class="scroll-bottom"
+              aria-label="Aller au dernier message"
+              data-i18n-aria-label="ui.aller_au_dernier_message"
+              hidden
+            >
+              <span data-icon="arrow-down"></span
+              ><span data-i18n="ui.derniers_messages">Derniers messages </span>
+            </button>
+            <div class="composer-area">
+              <div id="run-status" class="run-status" role="status" hidden>
+                <span class="spinner"></span
+                ><span id="run-status-label"
+                  ><span data-i18n="ui.l_agent_travaille">L’agent travaille…</span></span
+                ><span id="run-elapsed"></span>
+              </div>
+              <form id="composer-form" class="composer-form">
+                <label for="composer" class="sr-only"
+                  ><span data-i18n="ui.votre_message_a_prime_agent">Votre message à Prime Agent</span></label
+                ><textarea
+                  id="composer"
+                  rows="2"
+                  placeholder="Que souhaitez-vous construire ?"
+                  data-i18n-placeholder="ui.que_souhaitez_vous_construire"
+                  spellcheck="true"
+                ></textarea>
+                <div class="composer-toolbar">
+                  <div class="model-controls">
+                    <span data-icon="model" class="model-icon"></span
+                    ><button
+                      id="model-picker-button"
+                      class="model-picker-button"
+                      type="button"
+                      aria-haspopup="dialog"
+                      aria-controls="model-dialog"
+                      aria-expanded="false"
+                    >
+                      <span class="model-picker-selection">
+                        <span id="model-picker-label"
+                          ><span data-i18n="ui.modele_par_defaut">Modèle par défaut</span></span
+                        ><span id="model-picker-provider" data-i18n="ui.configuration_prime_agent"
+                          >Configuration Prime Agent</span
+                        >
+                      </span>
+                      <span class="model-picker-chevron" data-icon="chevron"></span></button
+                    ><select id="model-select" hidden aria-hidden="true" tabindex="-1">
+                      <option value="" data-i18n="ui.modele_par_defaut">Modèle par défaut</option></select
+                    ><span class="control-separator"></span
+                    ><label for="thinking-select" class="sr-only"
+                      ><span data-i18n="ui.effort_de_raisonnement">Effort de raisonnement</span></label
+                    ><select
+                      id="thinking-select"
+                      aria-label="Effort de raisonnement"
+                      data-i18n-aria-label="ui.effort_de_raisonnement"
+                    >
+                      <option value="" data-i18n="ui.effort_par_defaut">Effort par défaut</option>
+                      <option value="off" data-i18n="ui.sans_raisonnement">Sans raisonnement</option>
+                      <option value="minimal" data-i18n="ui.minimal">Minimal</option>
+                      <option value="low" data-i18n="ui.leger">Léger</option>
+                      <option value="medium" data-i18n="ui.moyen">Moyen</option>
+                      <option value="high" data-i18n="ui.eleve">Élevé</option>
+                      <option value="xhigh" data-i18n="ui.tres_eleve">Très élevé</option>
+                      <option value="max" data-i18n="ui.maximum">Maximum</option>
+                    </select>
+                    <span class="composer-permissions">
+                    <label
+                      class="questions-toggle"
+                      data-i18n-title="questions.scope"
+                      title="Propre à cette conversation · modifiable entre deux exécutions"
+                    >
+                      <input
+                        id="allow-questions"
+                        checked
+                        type="checkbox"
+                        aria-label="Autoriser les questions"
+                        data-i18n-aria-label="questions.allow"
+                      />
+                      <span class="toggle-full" data-i18n="questions.toggle">Autoriser les questions</span
+                      ><span class="toggle-short" data-i18n="questions.toggleShort">Questions</span>
+                    </label>
+                    <label
+                      class="questions-toggle"
+                      data-i18n-title="sharedMemories.scope"
+                      title="Partage les mémoires globales. Ne restreint pas l’accès fichiers/MCP et ne supprime pas l’historique."
+                    >
+                      <input
+                        id="allow-shared-memories"
+                        type="checkbox"
+                        aria-label="Injecter les mémoires partagées"
+                        data-i18n-aria-label="sharedMemories.toggle"
+                      />
+                      <span class="toggle-full" data-i18n="sharedMemories.toggle">Injecter les mémoires partagées</span
+                      ><span class="toggle-short" data-i18n="sharedMemories.toggleShort">Mémoires</span>
+                    </label>
+                    <label
+                      class="questions-toggle"
+                      data-i18n-title="questions.scope"
+                      title="Propre à cette conversation · modifiable entre deux exécutions"
+                    >
+                      <input
+                        id="allow-computer-use"
+                        type="checkbox"
+                        aria-label="Autoriser le Computer Use"
+                        data-i18n-aria-label="computer.allow"
+                      />
+                      <span class="toggle-full" data-i18n="computer.allow">Autoriser le Computer Use</span
+                      ><span class="toggle-short" data-i18n="computer.label">Computer Use</span>
+                    </label>
+                    <label class="questions-toggle" data-i18n-title="browser.allow"><input type="checkbox" id="allow-browser" /><span data-i18n="browser.label">Navigateur</span></label>
+                    </span>
+                  </div>
+                  <button
+                    id="stop-button"
+                    class="stop-button"
+                    type="button"
+                    title="Arrêter l’agent"
+                    data-i18n-title="ui.arreter_l_agent"
+                    aria-label="Arrêter l’agent"
+                    data-i18n-aria-label="ui.arreter_l_agent"
+                    hidden
+                  >
+                    <span data-icon="stop" aria-hidden="true"></span></button
+                  ><button
+                    id="send-button"
+                    class="send-button"
+                    type="submit"
+                    title="Envoyer le message"
+                    data-i18n-title="ui.envoyer_le_message"
+                    aria-label="Envoyer le message"
+                    data-i18n-aria-label="ui.envoyer_le_message"
+                    disabled
+                    data-icon="arrow-up"
+                  ></button>
+                </div>
+              </form>
+              <div class="composer-footnote">
+                <button type="button" id="composer-context-gauge" class="composer-context-gauge" hidden></button>
+                <span id="send-hint" data-i18n="ui.entree_pour_envoyer_maj_entree_pour_un_saut_de_ligne"
+                  >Entrée pour envoyer · Maj Entrée pour un saut de ligne</span
+                >
+              </div>
+            </div>
+          </section>
+          <aside
+            id="details-panel"
+            class="details-panel"
+            aria-label="Espace de travail"
+            data-i18n-aria-label="ui.espace_de_travail"
+          >
+            <div class="inspector-heading">
+              <strong><span data-i18n="ui.espace_de_travail">Espace de travail</span></strong
+              ><button
+                id="close-inspector"
+                class="icon-button"
+                type="button"
+                aria-label="Fermer le panneau"
+                data-i18n-aria-label="ui.fermer_le_panneau"
+              >
+                ×
+              </button>
+            </div>
+            <div
+              class="inspector-tabs"
+              role="tablist"
+              aria-label="Informations du projet"
+              data-i18n-aria-label="ui.informations_du_projet"
+            >
+              <button
+                id="inspector-tab-session"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                aria-controls="inspector-session"
+                data-i18n="ui.session"
+              >
+                Session
+              </button>
+              <button
+                id="inspector-tab-agents"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="inspector-agents"
+                tabindex="-1"
+              >
+                <span data-i18n="ui.agents"> Agents</span
+                ><span id="inspector-agent-count" aria-hidden="true" hidden></span>
+              </button>
+              <button
+                id="inspector-tab-files"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="inspector-files"
+                tabindex="-1"
+                data-i18n="ui.fichiers"
+              >
+                Fichiers
+              </button>
+              <button
+                id="inspector-tab-browser"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="inspector-browser"
+                tabindex="-1"
+                data-i18n="docking.browser"
+              >Navigateur</button>
+            </div>
+            <div id="inspector-browser" class="browser-tool-panel" role="tabpanel" aria-labelledby="inspector-tab-browser" hidden></div>
+            <div
+              id="inspector-session"
+              class="inspector-content"
+              role="tabpanel"
+              aria-labelledby="inspector-tab-session"
+            >
+              <section class="context-section">
+                <div class="context-label" data-i18n="ui.projet_actif">PROJET ACTIF</div>
+                <div class="context-project-icon" data-icon="folder"></div>
+                <h2 id="detail-project-name" data-i18n="ui.votre_prochain_projet">Votre prochain projet</h2>
+                <p
+                  id="detail-project-path"
+                  class="project-path"
+                  data-i18n="ui.connectez_un_dossier_local_pour_donner_du_contexte_a_votre_agent"
+                >
+                  Connectez un dossier local pour donner du contexte à votre agent.
+                </p>
+                <button id="copy-project-path" class="text-button" hidden>
+                  <span data-icon="copy"></span><span data-i18n="ui.copier_le_chemin">Copier le chemin </span>
+                </button>
+                <button
+                  id="detail-project-roadmap"
+                  class="text-button"
+                  type="button"
+                  aria-controls="roadmap-panel"
+                  hidden
+                >
+                  <span data-icon="map"></span><span data-i18n="roadmap.open">Roadmap du projet</span>
+                </button>
+                <button id="detail-performance" type="button" class="text-button" aria-haspopup="dialog">
+                  <span data-icon="activity"></span><span data-i18n="docking.performance">Performance</span>
+                </button>
+                <button
+                  id="detail-project-knowledge"
+                  type="button"
+                  class="text-button"
+                  aria-haspopup="dialog"
+                  aria-controls="knowledge-dialog"
+                  hidden
+                >
+                  <span data-icon="brain"></span
+                  ><span data-i18n="knowledge.open">Connaissances du projet</span>
+                </button>
+              </section>
+              <section class="context-section">
+                <div class="context-label" data-i18n="ui.session">SESSION</div>
+                <dl class="session-properties">
+                  <div>
+                    <dt data-i18n="ui.etat">État</dt>
+                    <dd id="detail-status">
+                      <span class="status-dot"></span
+                      ><span data-i18n="ui.prete_a_demarrer">Prête à démarrer</span>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt><span data-i18n="common.messages">Messages</span></dt>
+                    <dd id="detail-message-count">—</dd>
+                  </div>
+                  <div>
+                    <dt data-i18n="ui.derniere_activite">Dernière activité</dt>
+                    <dd id="detail-updated">—</dd>
+                  </div>
+                  <div id="detail-git-row" hidden>
+                    <dt data-i18n="session.git">Git</dt>
+                    <dd id="detail-git" class="detail-git"></dd>
+                  </div>
+                  <div id="detail-git-align-row" class="detail-git-align-row" hidden>
+                    <button id="detail-git-align" class="primary-button" type="button" data-i18n="git.align">
+                      Aligner Git
+                    </button>
+                  </div>
+                </dl>
+                <div id="detail-session-id" class="session-id" hidden></div>
+                <button id="export-session" class="text-button" hidden>
+                  <span data-icon="download"></span
+                  ><span data-i18n="ui.exporter_la_conversation">Exporter la conversation </span>
+                </button>
+              </section>
+              <section id="computer-use-details" class="context-section computer-use-details" hidden>
+                <div class="context-label" data-i18n="computer.title">COMPUTER USE</div>
+                <p id="computer-use-warning" class="computer-use-note"></p>
+                <dl class="session-properties computer-use-meta">
+                  <div>
+                    <dt><span data-i18n="computer.owner">Contrôleur</span></dt>
+                    <dd id="computer-use-owner">-</dd>
+                  </div>
+                  <div>
+                    <dt><span data-i18n="computer.lastAction">Action</span></dt>
+                    <dd id="computer-use-action">-</dd>
+                  </div>
+                  <div>
+                    <dt><span data-i18n="computer.hotkey">Arrêt d’urgence</span></dt>
+                    <dd id="computer-use-hotkey">-</dd>
+                  </div>
+                </dl>
+              </section>
+              <section id="active-runs-section" class="context-section" hidden>
+                <div class="context-label" data-i18n="ui.en_cours_2">EN COURS</div>
+                <div id="active-runs"></div>
+              </section>
+              <section id="inspector-usage" class="context-section" hidden></section>
+            </div>
+            <div
+              id="inspector-agents"
+              class="inspector-content"
+              role="tabpanel"
+              aria-labelledby="inspector-tab-agents"
+              hidden
+            >
+              <section
+                id="project-subagent-settings"
+                class="project-subagent-settings"
+                aria-label="Réglages des sous-agents du projet"
+                data-i18n-aria-label="ui.reglages_des_sous_agents_du_projet"
+                hidden
+              ></section>
+              <div class="inspector-toolbar">
+                <span id="inspector-agent-summary"
+                  ><span data-i18n="ui.delegations_de_la_session">Délégations de la session</span></span
+                ><button
+                  id="refresh-agents"
+                  type="button"
+                  class="inspector-refresh"
+                  data-i18n="ui.actualiser"
+                >
+                  Actualiser
+                </button>
+              </div>
+              <p id="inspector-agent-note" class="inspector-note" role="status"></p>
+              <div id="inspector-agent-list"></div>
+            </div>
+            <div
+              id="inspector-files"
+              class="inspector-content files-host"
+              role="tabpanel"
+              aria-labelledby="inspector-tab-files"
+              hidden
+            >
+              <div class="inspector-toolbar inspector-files-toolbar">
+                <span data-i18n="ui.fichiers_du_projet">Fichiers du projet</span>
+                <div class="inspector-file-actions">
+                  <button id="open-project-folder" type="button" class="inspector-refresh" hidden disabled>
+                    <span data-icon="folder" aria-hidden="true"></span>
+                    <span id="open-project-folder-label" data-i18n="ui.ouvrir_le_dossier"
+                      >Ouvrir le dossier</span
+                    >
+                  </button>
+                  <button
+                    id="refresh-files"
+                    type="button"
+                    class="inspector-refresh"
+                    data-i18n="ui.actualiser"
+                  >
+                    Actualiser
+                  </button>
+                </div>
+              </div>
+              <div
+                class="inspector-file-filters files-subtabs"
+                role="group"
+                aria-label="Vue des fichiers"
+                data-i18n-aria-label="ui.vue_des_fichiers"
+              >
+                <button id="files-changes" type="button" aria-pressed="true">
+                  <span data-i18n="ui.modifications">Modifications</span></button
+                ><button id="files-history" type="button" aria-pressed="false">
+                  <span data-i18n="ui.historique">Historique</span></button
+                ><button id="files-worktrees" type="button" aria-pressed="false">
+                  <span data-i18n="files.worktrees_tab">Worktrees</span></button
+                ><button id="files-all" type="button" aria-pressed="false" data-i18n="ui.parcourir">
+                  Parcourir
+                </button>
+              </div>
+              <div id="inspector-git-bar" class="inspector-git-bar" hidden>
+                <button
+                  id="git-branch-button"
+                  type="button"
+                  class="inspector-git-branch"
+                  aria-haspopup="menu"
+                  data-i18n-aria-label="git.panel_branches"
+                  aria-label="Branches"
+                >
+                  <span data-icon="branch" aria-hidden="true"></span><span id="git-branch-label">…</span>
+                </button>
+                <span id="git-sync-counts" class="inspector-git-counts" role="status"></span>
+                <button
+                  id="files-context-reset"
+                  type="button"
+                  class="inspector-refresh"
+                  data-i18n-aria-label="files.context_reset"
+                  data-i18n-title="files.context_reset"
+                  aria-label="Revenir au projet"
+                  title="Revenir au projet"
+                  hidden
+                >
+                  ↩
+                </button>
+                <div class="inspector-git-actions">
+                  <button
+                    id="git-fetch-button"
+                    type="button"
+                    class="inspector-refresh"
+                    data-i18n="git.panel_fetch"
+                  >
+                    Fetch
+                  </button>
+                  <button
+                    id="git-pull-button"
+                    type="button"
+                    class="secondary-button"
+                    data-i18n="git.panel_pull"
+                  >
+                    Pull
+                  </button>
+                  <button
+                    id="git-push-button"
+                    type="button"
+                    class="primary-button"
+                    data-i18n="git.panel_push"
+                  >
+                    Push
+                  </button>
+                </div>
+              </div>
+              <div id="files-changes-split" class="files-list-pane">
+                <div id="inspector-git-commit" class="inspector-git-commit" hidden>
+                  <textarea
+                    id="git-commit-message"
+                    rows="3"
+                    maxlength="5000"
+                    spellcheck="true"
+                    data-i18n-placeholder="git.panel_message_placeholder"
+                    placeholder="Message de commit…"
+                    data-i18n-aria-label="git.panel_commit"
+                    aria-label="Commiter"
+                  ></textarea>
+                  <div class="inspector-git-commit-actions">
+                    <button
+                      id="git-suggest-button"
+                      type="button"
+                      class="secondary-button"
+                      data-i18n="git.panel_suggest"
+                    >
+                      Proposer un message
+                    </button>
+                    <button
+                      id="git-commit-button"
+                      type="button"
+                      class="primary-button"
+                      data-i18n="git.panel_commit"
+                    >
+                      Commiter
+                    </button>
+                  </div>
+                </div>
+                <p id="inspector-file-note" class="inspector-note" role="status"></p>
+                <div id="inspector-file-breadcrumb" class="inspector-file-breadcrumb"></div>
+                <div id="inspector-file-list"></div>
+              </div>
+              <div id="files-pane-history" class="files-pane" hidden>
+                <div class="files-search-row">
+                  <input
+                    id="files-history-search"
+                    type="search"
+                    data-i18n-placeholder="files.history_search"
+                    placeholder="Rechercher dans les commits chargés…"
+                    data-i18n-aria-label="files.history_search"
+                    aria-label="Rechercher dans les commits chargés"
+                  />
+                  <button
+                    id="files-history-tags"
+                    type="button"
+                    class="files-tags-toggle"
+                    aria-pressed="false"
+                    data-i18n="files.history_tags_only"
+                    data-i18n-title="files.history_tags_title"
+                    title="Filtre les tags des commits chargés"
+                  >
+                    Tags
+                  </button>
+                </div>
+                <div id="files-history-error" class="files-error" hidden></div>
+                <div class="files-split">
+                  <div class="files-list-col">
+                    <div id="files-history-list" class="files-list" role="listbox"></div>
+                  </div>
+                  <div class="files-detail-col">
+                    <div id="files-history-detail" class="files-detail" hidden></div>
+                  </div>
+                </div>
+              </div>
+              <div id="files-pane-worktrees" class="files-pane" hidden>
+                <div class="files-pane-head">
+                  <span data-i18n="files.worktrees_hint">Travaillez dans un dossier isolé par branche.</span>
+                  <button
+                    id="files-worktree-new"
+                    type="button"
+                    class="secondary-button"
+                    data-i18n="worktrees.nouvelle_tache"
+                  >
+                    Nouveau worktree
+                  </button>
+                </div>
+                <div
+                  id="files-worktrees-owner-note"
+                  class="files-wt-note files-pane-head"
+                  role="note"
+                  hidden
+                ></div>
+                <div id="files-worktrees-error" class="files-error" hidden></div>
+                <div id="files-worktree-list" class="files-wt-list"></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+    <div id="session-menu" class="popover-menu" role="menu" hidden>
+      <button id="session-tag-choices" role="menuitem" aria-expanded="false" aria-controls="session-tag-list"><span data-icon="tag"></span><span data-i18n="tags.tags">Tags</span></button>
+      <div id="session-tag-list" class="tag-options" role="group" aria-label="Tags" data-i18n-aria-label="tags.tags" hidden></div>
+      <button role="menuitem" data-action="rename">
+        <span data-icon="pencil"></span><span data-i18n="ui.renommer">Renommer</span></button
+      ><button role="menuitem" data-action="pin">
+        <span data-icon="pin"></span><span id="pin-label" data-i18n="ui.epingler">Épingler</span></button
+      ><button role="menuitem" data-action="up">
+        <span data-icon="arrow-up"></span><span data-i18n="sessions.move_up">Monter la conversation</span>
+      </button>
+      <button role="menuitem" data-action="down">
+        <span data-icon="arrow-down"></span
+        ><span data-i18n="sessions.move_down">Descendre la conversation</span>
+      </button>
+      <button role="menuitem" data-action="copy-id">
+        <span data-icon="copy"></span
+        ><span data-i18n="sessions.copy_id">Copier l’identifiant de la conversation</span>
+      </button>
+      <button role="menuitem" data-action="export">
+        <span data-icon="download"></span
+        ><span data-i18n="ui.exporter_en_markdown">Exporter en Markdown </span>
+      </button>
+      <button role="menuitem" data-action="unread">
+        <span data-icon="bell"></span><span data-i18n="ui.marquer_comme_non_lu">Marquer comme non lu</span>
+      </button>
+      <div class="menu-divider"></div>
+      <button role="menuitem" data-action="archive">
+        <span data-icon="archive"></span><span id="archive-label" data-i18n="ui.archiver">Archiver</span>
+      </button>
+    </div>
+    <div
+      id="project-menu"
+      class="popover-menu"
+      role="menu"
+      aria-label="Options du projet"
+      data-i18n-aria-label="ui.options_du_projet_2"
+      hidden
+    >
+      <button role="menuitem" data-project-action="new-session">
+        <span data-icon="plus"></span><span data-i18n="projects.new_conversation">Nouvelle conversation</span>
+      </button>
+      <button role="menuitem" data-project-action="knowledge">
+        <span data-icon="brain"></span><span data-i18n="knowledge.open">Connaissances du projet</span>
+      </button>
+      <button role="menuitem" data-project-action="open">
+        <span data-icon="folder"></span
+        ><span data-i18n="ui.ouvrir_le_dossier_sur_le_pc">Ouvrir le dossier sur le PC </span>
+      </button>
+      <button role="menuitem" data-project-action="terminal">
+        <span data-icon="terminal"></span
+        ><span data-i18n="ui.ouvrir_powershell_ici">Ouvrir PowerShell ici</span>
+      </button>
+      <button id="project-tag-choices" role="menuitem" aria-expanded="false" aria-controls="project-tag-list"><span data-icon="folder"></span><span data-i18n="tags.category">Catégorie</span></button>
+      <div id="project-tag-list" class="tag-options" role="group" aria-label="Catégorie" data-i18n-aria-label="tags.category" hidden></div>
+      <button role="menuitem" data-project-action="pin">
+        <span data-icon="pin"></span><span id="project-pin-label" data-i18n="ui.epingler">Épingler</span>
+      </button>
+      <button role="menuitem" data-project-action="sync">
+        <span data-icon="refresh"></span
+        ><span id="project-sync-label" data-i18n="projects.sync_enable">Synchroniser</span>
+      </button>
+      <button role="menuitem" data-project-action="link">
+        <span data-icon="refresh"></span><span data-i18n="projects.sync_link">Lier la synchronisation…</span>
+      </button>
+      <button role="menuitem" data-project-action="up">
+        <span data-icon="arrow-up"></span><span data-i18n="projects.move_up">Monter le projet</span>
+      </button>
+      <button role="menuitem" data-project-action="down">
+        <span data-icon="arrow-down"></span><span data-i18n="projects.move_down">Descendre le projet</span>
+      </button>
+      <div class="menu-divider" data-color-divider></div>
+      <div
+        class="project-color-group"
+        id="project-color-group"
+        role="group"
+        aria-label="Couleur du dossier"
+        data-i18n-aria-label="projects.folder_color"
+      >
+        <span class="project-color-label" data-i18n="projects.folder_color">Couleur du dossier</span>
+        <div class="project-color-row">
+          <button
+            type="button"
+            role="menuitemradio"
+            class="project-color-swatch is-transparent"
+            data-project-color="transparent"
+            aria-label="Par défaut"
+            data-i18n-aria-label="projects.color_default"
+            data-i18n-title="projects.color_default"
+            title="Par défaut"
+          >
+            <span class="project-color-dot" aria-hidden="true"></span>
+          </button>
+          <button
+            type="button"
+            role="menuitemradio"
+            class="project-color-swatch"
+            data-project-color="#3b82f6"
+            style="--swatch: #3b82f6"
+            aria-label="Bleu"
+            data-i18n-aria-label="projects.color_blue"
+            data-i18n-title="projects.color_blue"
+            title="Bleu"
+          >
+            <span class="project-color-dot" aria-hidden="true"></span>
+          </button>
+          <button
+            type="button"
+            role="menuitemradio"
+            class="project-color-swatch"
+            data-project-color="#16a34a"
+            style="--swatch: #16a34a"
+            aria-label="Vert"
+            data-i18n-aria-label="projects.color_green"
+            data-i18n-title="projects.color_green"
+            title="Vert"
+          >
+            <span class="project-color-dot" aria-hidden="true"></span>
+          </button>
+          <button
+            type="button"
+            role="menuitemradio"
+            class="project-color-swatch"
+            data-project-color="#d97706"
+            style="--swatch: #d97706"
+            aria-label="Ambre"
+            data-i18n-aria-label="projects.color_amber"
+            data-i18n-title="projects.color_amber"
+            title="Ambre"
+          >
+            <span class="project-color-dot" aria-hidden="true"></span>
+          </button>
+          <button
+            type="button"
+            role="menuitemradio"
+            class="project-color-swatch"
+            data-project-color="#dc2626"
+            style="--swatch: #dc2626"
+            aria-label="Terracotta"
+            data-i18n-aria-label="projects.color_terracotta"
+            data-i18n-title="projects.color_terracotta"
+            title="Terracotta"
+          >
+            <span class="project-color-dot" aria-hidden="true"></span>
+          </button>
+          <button
+            type="button"
+            role="menuitemradio"
+            class="project-color-swatch"
+            data-project-color="#8b5cf6"
+            style="--swatch: #8b5cf6"
+            aria-label="Violet"
+            data-i18n-aria-label="projects.color_violet"
+            data-i18n-title="projects.color_violet"
+            title="Violet"
+          >
+            <span class="project-color-dot" aria-hidden="true"></span>
+          </button>
+          <input type="color" class="project-custom-color" data-i18n-aria-label="projects.custom_color" aria-label="Couleur personnalisée" />
+        </div>
+      </div>
+      <button role="menuitem" data-project-action="archive-export">
+        <span data-icon="download"></span><span data-i18n="archives.export">Exporter .pastudio</span>
+      </button>
+      <button role="menuitem" data-project-action="archive-import">
+        <span data-icon="upload"></span><span data-i18n="archives.import">Importer .pastudio</span>
+      </button>
+      <div class="menu-divider"></div>
+      <button role="menuitem" class="danger-text" data-project-action="remove">
+        <span data-icon="x"></span><span data-i18n="ui.supprimer_du_studio">Supprimer du Studio </span>
+      </button>
+    </div>
+    <dialog id="project-archive-dialog" class="modal" aria-labelledby="project-archive-title">
+      <form id="project-archive-form">
+        <div class="modal-heading">
+          <span class="modal-icon" data-icon="archive"></span
+          ><button
+            class="icon-button"
+            type="button"
+            data-close-dialog
+            aria-label="Fermer"
+            data-i18n-aria-label="ui.fermer"
+            data-icon="x"
+          ></button>
+        </div>
+        <h2 id="project-archive-title" data-i18n="archives.export_title">Archive du projet</h2>
+        <p id="project-archive-description"></p>
+        <p id="project-archive-project" class="archive-project"></p>
+        <div id="project-archive-file-wrap">
+          <label for="project-archive-file"
+            ><span data-i18n="archives.file_label">Fichier .pastudio</span
+            ><span data-i18n="archives.file_hint">binaire .pastudio, 128 Mo maximum</span></label
+          ><input
+            id="project-archive-file"
+            name="file"
+            type="file"
+            accept=".pastudio,application/octet-stream"
+          />
+        </div>
+        <div id="project-archive-preview" hidden>
+          <p id="project-archive-source" class="archive-project"></p>
+          <dl id="project-archive-counts" class="archive-counts"></dl>
+          <p id="project-archive-duplicate" class="archive-note" data-i18n="archives.duplicate_note" hidden>
+            Cette archive est déjà importée dans ce projet. Confirmer ne dupliquera rien.
+          </p>
+          <ul class="archive-warnings">
+            <li data-i18n="archives.warn_additive">Import additif : rien n’est écrasé.</li>
+            <li data-i18n="archives.warn_no_overwrite">
+              Les sessions et la Roadmap existantes sont conservées.
+            </li>
+            <li data-i18n="archives.warn_secret">
+              L’historique peut contenir des secrets : vérifiez avant de partager ce fichier.
+            </li>
+            <li data-i18n="archives.warn_needs_model">
+              Prochaine exécution : choisissez un modèle disponible, l’historique reste lisible.
+            </li>
+          </ul>
+        </div>
+        <p id="project-archive-pending" class="archive-note" data-i18n="archives.pending_notice" hidden>
+          Finalisation en attente : la reprise est sûre et sans doublon. Relancez l’aperçu si besoin, sans
+          choisir un nouveau fichier.
+        </p>
+        <p
+          id="project-archive-destination-note"
+          class="archive-note"
+          data-i18n="archives.import_destination_note"
+          hidden
+        >
+          Pour importer vers un nouveau projet, créez d’abord le projet puis rouvrez ce menu.
+        </p>
+        <p id="project-archive-remote" class="archive-note" data-i18n="archives.remote_unavailable" hidden>
+          Fichier transférable sur un autre PC. Export et import depuis le Studio ouvert sur ce PC, pas depuis
+          un navigateur distant (LAN/Tailscale/PWA).
+        </p>
+        <div id="project-archive-error" class="form-error" role="alert" hidden></div>
+        <div class="modal-actions">
+          <button class="secondary-button" type="button" data-close-dialog>
+            <span data-i18n="ui.annuler">Annuler</span></button
+          ><button id="project-archive-confirm" class="primary-button" type="submit">
+            <span data-icon="check"></span
+            ><span id="project-archive-confirm-label" data-i18n="archives.export_action">Exporter</span>
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="sync-link-dialog" class="modal compact">
+      <form method="dialog">
+        <h2 data-i18n="sync.link_title">Lier la synchronisation</h2>
+        <p id="sync-link-current"></p>
+        <label for="sync-link-select" data-i18n="sync.project_select_label">Projet synchronisé</label>
+        <select id="sync-link-select"></select>
+        <div class="modal-actions">
+          <button class="secondary-button" value="cancel" data-i18n="ui.annuler">Annuler</button
+          ><button
+            id="sync-link-confirm"
+            class="primary-button"
+            value="confirm"
+            data-i18n="sync.link_confirm"
+          >
+            Lier
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="git-align-dialog" class="modal compact">
+      <form method="dialog">
+        <h2 data-i18n="git.align_title">Aligner le dépôt sur cette conversation ?</h2>
+        <p id="git-align-note"></p>
+        <div class="modal-actions">
+          <button class="secondary-button" value="cancel" data-i18n="ui.annuler">Annuler</button
+          ><button class="primary-button" value="confirm" data-i18n="git.align_confirm">Aligner</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="sync-forget-dialog" class="modal compact">
+      <form method="dialog">
+        <h2 data-i18n="sync.forget_title">Oublier la configuration ?</h2>
+        <p data-i18n="sync.forget_confirm"></p>
+        <div class="modal-actions">
+          <button class="secondary-button" value="cancel" data-i18n="ui.annuler">Annuler</button
+          ><button class="primary-button danger-button" value="confirm" data-i18n="sync.forget">
+            Oublier la configuration
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="remove-project-dialog" class="modal">
+      <form id="remove-project-form">
+        <h2 data-i18n="ui.supprimer_ce_projet_du_studio">Supprimer ce projet du Studio ?</h2>
+        <p id="remove-project-name"></p>
+        <p data-i18n="ui.le_dossier_et_les_sessions_restent_sur_le_pc_vous_pourrez_les_ret">
+          Le dossier et les sessions restent sur le PC. Vous pourrez les retrouver en ajoutant à nouveau ce
+          dossier.
+        </p>
+        <div id="remove-project-error" class="form-error" role="alert" hidden></div>
+        <div class="modal-actions">
+          <button type="button" class="secondary-button" data-close-dialog>
+            <span data-i18n="ui.annuler">Annuler</span></button
+          ><button type="submit" class="primary-button danger-button" data-i18n="ui.supprimer_du_studio">
+            Supprimer du Studio
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="project-dialog" class="modal">
+      <form id="project-form">
+        <div class="modal-heading">
+          <span class="modal-icon" data-icon="folder-plus"></span
+          ><button
+            class="icon-button"
+            type="button"
+            data-close-dialog
+            aria-label="Fermer"
+            data-i18n-aria-label="ui.fermer"
+            data-icon="x"
+          ></button>
+        </div>
+        <h2 data-i18n="ui.un_projet_a_explorer">Un projet à explorer.</h2>
+        <p data-i18n="ui.indiquez_le_dossier_de_travail_de_prime_agent_vos_sessions_seront">
+          Indiquez le dossier de travail de Prime Agent. Vos sessions seront regroupées ici.
+        </p>
+        <label for="project-cwd"
+          ><span data-i18n="ui.dossier_du_projet">Dossier du projet </span
+          ><span data-i18n="ui.obligatoire">obligatoire</span></label
+        >
+        <div class="project-folder-field">
+          <input
+            id="project-cwd"
+            name="cwd"
+            autocomplete="off"
+            placeholder="C:\Users\vous\Projets\mon-projet"
+            data-i18n-placeholder="example.projectPath"
+            required
+          /><button id="project-browse" class="secondary-button" type="button" hidden>
+            <span data-icon="folder"></span><span data-i18n="folders.browse">Choisir un dossier</span>
+          </button>
+        </div>
+        <label for="project-name"
+          ><span data-i18n="ui.nom_du_projet">Nom du projet </span
+          ><span data-i18n="ui.facultatif">facultatif</span></label
+        ><input
+          id="project-name"
+          name="name"
+          autocomplete="off"
+          placeholder="Mon projet"
+          data-i18n-placeholder="ui.mon_projet"
+        />
+        <div class="sync-field">
+          <label for="project-category" data-i18n="tags.category">Catégorie</label>
+          <select id="project-category" name="category"></select>
+        </div>
+        <div id="add-project-colors" class="project-color-group"></div>
+        <label class="project-sync-option" for="project-sync">
+          <input id="project-sync" name="sync" type="checkbox" checked />
+          <span data-i18n="projects.sync_label">Synchroniser ce projet</span>
+        </label>
+        <div id="project-sync-select-wrap" class="sync-field" hidden>
+          <label for="project-sync-select" data-i18n="sync.project_select_label">Projet synchronisé</label>
+          <select id="project-sync-select"></select>
+        </div>
+        <div id="project-error" class="form-error" role="alert" hidden></div>
+        <div class="modal-actions">
+          <button class="secondary-button" type="button" data-close-dialog>
+            <span data-i18n="ui.annuler">Annuler</span></button
+          ><button id="project-submit" class="primary-button" type="submit">
+            <span data-icon="plus"></span><span data-i18n="ui.ajouter_le_projet">Ajouter le projet </span>
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="rename-dialog" class="modal compact">
+      <form id="rename-form">
+        <div class="modal-heading">
+          <h2 data-i18n="ui.renommer_la_session">Renommer la session</h2>
+          <button
+            class="icon-button"
+            type="button"
+            data-close-dialog
+            aria-label="Fermer"
+            data-i18n-aria-label="ui.fermer"
+            data-icon="x"
+          ></button>
+        </div>
+        <label for="session-title"><span data-i18n="ui.titre_de_la_session">Titre de la session</span></label
+        ><input id="session-title" name="title" maxlength="180" required />
+        <div id="rename-error" class="form-error" role="alert" hidden></div>
+        <div class="modal-actions">
+          <button class="secondary-button" type="button" data-close-dialog>
+            <span data-i18n="ui.annuler">Annuler</span></button
+          ><button class="primary-button" type="submit" data-i18n="ui.enregistrer">Enregistrer</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog
+      id="model-dialog"
+      class="modal model-dialog"
+      aria-labelledby="model-dialog-title"
+      aria-describedby="model-dialog-description"
+    >
+      <div class="modal-heading model-dialog-heading">
+        <span class="modal-icon" data-icon="model"></span>
+        <div>
+          <h2 id="model-dialog-title" data-i18n="ui.choisir_un_modele">Choisir un modèle</h2>
+          <p
+            id="model-dialog-description"
+            data-i18n="ui.recherchez_un_modele_ou_placez_vos_modeles_preferes_en_tete_de_li"
+          >
+            Recherchez un modèle ou placez vos modèles préférés en tête de liste.
+          </p>
+        </div>
+        <button
+          class="icon-button"
+          type="button"
+          data-close-dialog
+          aria-label="Fermer"
+          data-i18n-aria-label="ui.fermer"
+          data-icon="x"
+        ></button>
+      </div>
+      <label for="model-search" class="sr-only" data-i18n="ui.rechercher_un_modele"
+        >Rechercher un modèle</label
+      >
+      <div class="model-search-field">
+        <span data-icon="search"></span
+        ><input
+          id="model-search"
+          type="search"
+          autocomplete="off"
+          autofocus
+          spellcheck="false"
+          placeholder="Rechercher par nom, fournisseur ou identifiant…"
+          data-i18n-placeholder="ui.rechercher_par_nom_fournisseur_ou_identifiant"
+        />
+      </div>
+      <div class="model-list-toolbar">
+        <span id="model-results-status" role="status" aria-live="polite"></span>
+        <div class="model-list-actions">
+          <button id="model-favorites-filter" type="button" aria-pressed="false">
+            <span data-icon="star"></span
+            ><span id="model-favorites-label" data-i18n="ui.favoris">Favoris</span>
+          </button>
+          <button
+            id="model-refresh"
+            type="button"
+            class="icon-button"
+            aria-label="Actualiser les modèles"
+            title="Actualiser les modèles"
+            data-i18n-aria-label="model.refresh"
+            data-i18n-title="model.refresh"
+            data-icon="refresh"
+          ></button>
+        </div>
+      </div>
+      <div
+        id="model-list"
+        class="model-list"
+        role="region"
+        aria-label="Catalogue des modèles"
+        data-i18n-aria-label="ui.modeles_disponibles"
+      ></div>
+    </dialog>
+    <dialog id="settings-dialog" class="modal settings-modal" aria-labelledby="settings-title">
+      <div class="modal-heading">
+        <h2 id="settings-title" data-i18n="settings.title">Préférences</h2>
+        <button
+          class="icon-button"
+          type="button"
+          data-close-dialog
+          aria-label="Fermer"
+          data-i18n-aria-label="ui.fermer"
+          data-icon="x"
+        ></button>
+      </div>
+      <div class="settings-layout">
+        <nav
+          class="settings-nav"
+          role="tablist"
+          aria-orientation="vertical"
+          aria-label="Catégories"
+          data-i18n-aria-label="settings.categories"
+        >
+          <button
+            id="settings-tab-appearance"
+            role="tab"
+            aria-selected="true"
+            aria-controls="settings-panel-appearance"
+            tabindex="0"
+            data-settings-tab="appearance"
+          >
+            <span data-icon="sun"></span><span data-i18n="settings.appearance">Apparence</span>
+          </button>
+          <button id="settings-tab-tags" role="tab" aria-selected="false" aria-controls="settings-panel-tags" tabindex="-1" data-settings-tab="tags">
+            <span data-icon="tag"></span><span data-i18n="tags.title">Tags et catégories</span>
+          </button>
+          <button
+            id="settings-tab-models"
+            role="tab"
+            aria-selected="false"
+            aria-controls="settings-panel-models"
+            tabindex="-1"
+            data-settings-tab="models"
+          >
+            <span data-icon="model"></span><span data-i18n="settings.models">Modèles et agents</span>
+          </button>
+          <button
+            id="settings-tab-tools"
+            role="tab"
+            aria-selected="false"
+            aria-controls="settings-panel-tools"
+            tabindex="-1"
+            data-settings-tab="tools"
+          >
+            <span data-icon="tool"></span><span data-i18n="settings.tools">Outils</span>
+          </button>
+          <button
+            id="settings-tab-remote"
+            role="tab"
+            aria-selected="false"
+            aria-controls="settings-panel-remote"
+            tabindex="-1"
+            data-settings-tab="remote"
+          >
+            <span data-icon="shield"></span><span data-i18n="settings.remote">Accès distant</span>
+          </button>
+          <button
+            id="settings-tab-sync"
+            role="tab"
+            aria-selected="false"
+            aria-controls="settings-panel-sync"
+            tabindex="-1"
+            data-settings-tab="sync"
+          >
+            <span data-icon="refresh"></span><span data-i18n="sync.title">Synchronisation</span>
+          </button>
+          <button
+            id="settings-tab-notifications"
+            role="tab"
+            aria-selected="false"
+            aria-controls="settings-panel-notifications"
+            tabindex="-1"
+            data-settings-tab="notifications"
+          >
+            <span data-icon="bell"></span><span data-i18n="notifications.title">Notifications</span>
+          </button>
+          <button
+            id="settings-tab-system"
+            role="tab"
+            aria-selected="false"
+            aria-controls="settings-panel-system"
+            tabindex="-1"
+            data-settings-tab="system"
+          >
+            <span data-icon="monitor"></span><span data-i18n="settings.system">Système</span>
+          </button>
+          <button
+            id="settings-tab-updates"
+            role="tab"
+            aria-selected="false"
+            aria-controls="settings-panel-updates"
+            tabindex="-1"
+            data-settings-tab="updates"
+          >
+            <span data-icon="download"></span><span data-i18n="updates.title">Mise à jour</span>
+          </button>
+        </nav>
+        <div class="settings-panels">
+          <section id="settings-panel-tags" class="settings-panel" role="tabpanel" tabindex="0" aria-labelledby="settings-tab-tags" hidden></section>
+          <section
+            id="settings-panel-appearance"
+            class="settings-panel"
+            role="tabpanel"
+            tabindex="0"
+            aria-labelledby="settings-tab-appearance"
+          >
+            <div class="settings-section-heading">
+              <h3 data-i18n="settings.appearance">Apparence</h3>
+              <p class="settings-scope" data-i18n="settings.scope_browser"></p>
+            </div>
+            <div class="settings-row language-settings">
+              <div>
+                <label for="language-select" data-i18n="language.label">Langue</label>
+                <p data-i18n="language.note">Ce choix s’applique à cet appareil.</p>
+              </div>
+              <select
+                id="language-select"
+                data-language-select
+                aria-label="Langue"
+                data-i18n-aria-label="language.label"
+              ></select>
+            </div>
+            <div class="settings-group">
+              <label data-i18n="ui.apparence">Apparence</label>
+              <div class="theme-options">
+                <button data-theme-choice="dark">
+                  <span data-icon="moon"></span><span data-i18n="ui.sombre">Sombre</span></button
+                ><button data-theme-choice="light">
+                  <span data-icon="sun"></span><span data-i18n="ui.clair">Clair</span></button
+                ><button data-theme-choice="system">
+                  <span data-icon="monitor"></span><span data-i18n="ui.systeme">Système</span>
+                </button>
+              </div>
+            </div>
+            <div class="settings-row language-settings">
+              <label for="project-order" data-i18n="navigation.project_order">Ordre des projets</label>
+              <select id="project-order">
+                <option value="manual" data-i18n="navigation.manual">Manuel</option>
+                <option value="startup" data-i18n="navigation.startup">Plus récent au démarrage</option>
+                <option value="sent" data-i18n="navigation.sent">Plus récent à chaque envoi</option>
+              </select>
+            </div>
+            <div class="settings-row language-settings">
+              <label for="session-order" data-i18n="navigation.session_order">Ordre des conversations</label>
+              <select id="session-order">
+                <option value="manual" data-i18n="navigation.manual">Manuel</option>
+                <option value="startup" data-i18n="navigation.startup">Plus récent au démarrage</option>
+                <option value="sent" data-i18n="navigation.sent">Plus récent à chaque envoi</option>
+              </select>
+            </div>
+            <div class="settings-row">
+              <div>
+                <label for="enter-to-send" data-i18n="ui.entree_pour_envoyer">Entrée pour envoyer</label>
+                <p data-i18n="ui.sinon_utilisez_ctrl_entree">Sinon, utilisez Ctrl + Entrée.</p>
+              </div>
+              <input id="enter-to-send" class="switch" type="checkbox" role="switch" checked />
+            </div>
+            <div class="settings-row">
+              <div>
+                <label for="code-highlight" data-i18n="settings.code_highlight"
+                  >Coloration du code dans les conversations</label
+                >
+                <p data-i18n="settings.code_highlight_note">
+                  Les blocs de code sont colorés après l’affichage, sans ralentir la frappe ni le streaming.
+                </p>
+              </div>
+              <input id="code-highlight" class="switch" type="checkbox" role="switch" checked />
+            </div>
+            <div class="settings-row">
+              <div>
+                <label for="settings-allow-outside-preview" data-i18n="files.allow_outside_label"
+                  >Aperçus des fichiers hors projet</label
+                >
+                <p id="file-preview-note" data-i18n="files.allow_outside_note">
+                  Les liens vers des fichiers en dehors du projet s’ouvrent en lecture seule dans
+                  l’inspecteur.
+                </p>
+              </div>
+              <input
+                id="settings-allow-outside-preview"
+                class="switch"
+                type="checkbox"
+                role="switch"
+                checked
+                disabled
+              />
+            </div>
+            <p id="file-preview-error" class="form-error" role="alert" hidden></p>
+            <div class="settings-row reasoning-settings">
+              <div>
+                <label id="reasoning-label" data-i18n="ui.raisonnement_de_l_agent"
+                  >Raisonnement de l’agent</label
+                >
+                <p data-i18n="ui.un_apercu_de_la_derniere_reflexion_meme_lorsque_l_activite_est_re">
+                  Un aperçu de la dernière réflexion, même lorsque l’activité est repliée.
+                </p>
+              </div>
+              <div class="reasoning-selector" role="radiogroup" aria-labelledby="reasoning-label">
+                <label
+                  ><input type="radio" name="reasoning-mode" value="hidden" /><span data-i18n="ui.masque"
+                    >Masqué</span
+                  ></label
+                >
+                <label
+                  ><input type="radio" name="reasoning-mode" value="preview" /><span data-i18n="ui.apercu"
+                    >Aperçu</span
+                  ></label
+                >
+                <label
+                  ><input type="radio" name="reasoning-mode" value="expanded" /><span data-i18n="ui.detaille"
+                    >Détaillé</span
+                  ></label
+                >
+              </div>
+            </div>
+          </section>
+          <section
+            id="settings-panel-models"
+            class="settings-panel"
+            role="tabpanel"
+            tabindex="0"
+            aria-labelledby="settings-tab-models"
+            hidden
+          >
+            <div class="settings-section-heading">
+              <h3 data-i18n="settings.models">Modèles et agents</h3>
+              <p class="settings-scope" data-i18n="settings.scope_agent"></p>
+            </div>
+            <div id="provider-settings" class="settings-row" hidden>
+              <div>
+                <label for="open-provider-settings" data-i18n="ui.fournisseurs">Fournisseurs</label>
+                <p data-i18n="ui.connectez_vos_comptes_et_gerez_les_cles_api_de_prime_agent">
+                  Connectez vos comptes et gérez les clés API de Prime Agent.
+                </p>
+              </div>
+              <button
+                id="open-provider-settings"
+                type="button"
+                class="secondary-button"
+                data-i18n="ui.gerer_les_connexions"
+              >
+                Gérer les connexions
+              </button>
+            </div>
+            <div id="model-config-settings" class="settings-row">
+              <div>
+                <label for="open-model-config" data-i18n="ui.modeles_et_valeurs_par_defaut"
+                  >Modèles et valeurs par défaut</label
+                >
+                <p data-i18n="ui.choisissez_le_modele_principal_et_gerez_les_definitions_personnal">
+                  Choisissez le modèle principal et gérez les définitions personnalisées.
+                </p>
+              </div>
+              <button id="open-model-config" class="secondary-button" type="button">
+                <span data-icon="model"></span><span data-i18n="ui.configurer">Configurer</span>
+              </button>
+            </div>
+            <div class="settings-row">
+              <div>
+                <label for="default-allow-questions" data-i18n="questions.defaultLabel"
+                  >Autoriser les questions par défaut</label
+                >
+                <p data-i18n="questions.defaultNote">
+                  Nouvelles conversations sur ce PC. Le choix de chaque conversation reste indépendant.
+                </p>
+              </div>
+              <input
+                id="default-allow-questions"
+                class="switch"
+                type="checkbox"
+                role="switch"
+                checked
+                disabled
+              />
+            </div>
+            <p id="default-questions-error" class="form-error" role="alert" hidden></p>
+            <div class="settings-row">
+              <div>
+                <label for="agent-session-creation" data-i18n="agentSessions.label"
+                  >Conversations créées par l’agent</label
+                >
+                <p data-i18n="agentSessions.note">
+                  Quand un agent veut ouvrir une conversation indépendante sur ce PC. Les sous-agents et vos
+                  propres conversations ne sont jamais concernés.
+                </p>
+              </div>
+              <select id="agent-session-creation" disabled>
+                <option value="allow" data-i18n="agentSessions.allow">Autoriser</option>
+                <option value="ask" data-i18n="agentSessions.ask">Demander</option>
+                <option value="deny" data-i18n="agentSessions.deny">Refuser</option>
+              </select>
+            </div>
+            <p id="agent-session-creation-error" class="form-error" role="alert" hidden></p>
+            <p class="settings-footnote" data-i18n="settings.models_note"></p>
+          </section>
+          <section
+            id="settings-panel-tools"
+            class="settings-panel"
+            role="tabpanel"
+            tabindex="0"
+            aria-labelledby="settings-tab-tools"
+            hidden
+          >
+            <div class="settings-section-heading">
+              <h3 data-i18n="settings.tools">Outils</h3>
+              <p class="settings-scope" data-i18n="settings.scope_tools"></p>
+            </div>
+            <div id="mcp-settings" class="settings-row">
+              <div>
+                <label for="open-mcp-settings" data-i18n="ui.connexions_mcp">Connexions MCP</label>
+                <p data-i18n="ui.connectez_des_outils_et_services_a_prime_agent">
+                  Connectez des outils et services à Prime Agent.
+                </p>
+              </div>
+              <button
+                id="open-mcp-settings"
+                type="button"
+                class="secondary-button"
+                data-i18n="ui.gerer_les_mcp"
+              >
+                Gérer les MCP
+              </button>
+            </div>
+            <div class="settings-row">
+              <div>
+                <label data-i18n="settings.resources">Skills et prompts</label>
+                <p data-i18n="settings.resources_note">Retrouvez vos ressources et leurs dossiers.</p>
+              </div>
+              <div class="settings-resource-actions">
+                <button id="settings-skills" class="secondary-button">Skills</button
+                ><button id="settings-prompts" class="secondary-button">Prompts</button>
+              </div>
+            </div>
+            <div class="settings-row computer-prefs-row">
+              <div>
+                <span id="computer-backend-label" data-i18n="computer.backendLabel">Computer Use</span>
+                <p data-i18n="computer.toolsNote">
+                  Permet à l’agent de voir l’écran et d’utiliser la souris et le clavier, avec votre
+                  autorisation. Réglages communs à ce PC.
+                </p>
+              </div>
+            </div>
+            <div class="settings-row computer-prefs-row">
+              <div class="engine-field computer-model-field">
+                <label for="computer-model-button" data-i18n="computer.modelLabel">Modèle Computer Use</label>
+                <p data-i18n="computer.modelNote">
+                  Utilisé lorsque Computer Use est autorisé. Vide : même modèle que la conversation.
+                </p>
+                <button
+                  id="computer-model-button"
+                  type="button"
+                  class="model-picker-button"
+                  aria-haspopup="dialog"
+                  aria-controls="model-dialog"
+                  aria-expanded="false"
+                >
+                  <span class="subagent-model-icon" data-icon="model" aria-hidden="true"></span>
+                  <span class="model-picker-selection">
+                    <span class="model-picker-name" id="computer-model-name"></span>
+                    <span class="model-picker-provider" id="computer-model-provider"></span>
+                  </span>
+                  <span class="model-picker-chevron" data-icon="chevron" aria-hidden="true"></span>
+                </button>
+                <label for="computer-thinking" class="sr-only"
+                  ><span data-i18n="ui.reflexion_3">Réflexion</span></label
+                >
+                <select id="computer-thinking" data-i18n-aria-label="ui.reflexion_3" aria-label="Réflexion">
+                  <option value="" data-i18n="computer.sameAsConversation">
+                    Identique à la conversation
+                  </option>
+                  <option value="off" data-i18n="ui.desactivee">Désactivée</option>
+                  <option value="minimal" data-i18n="ui.minimale">Minimale</option>
+                  <option value="low" data-i18n="ui.faible">Faible</option>
+                  <option value="medium" data-i18n="ui.moyenne">Moyenne</option>
+                  <option value="high" data-i18n="ui.elevee">Élevée</option>
+                  <option value="xhigh" data-i18n="ui.tres_elevee">Très élevée</option>
+                  <option value="max" data-i18n="ui.maximum">Maximum</option>
+                </select>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div>
+                <label for="ask-before-new-domain" data-i18n="browser.askBeforeNewDomain">Demander avant d’ouvrir un nouveau domaine</label>
+                <p id="browser-domain-setting-note" data-i18n="browser.domainSettingNote">Changer ce réglage ferme les pages ouvertes. Vous pouvez les rouvrir dans leurs onglets.</p>
+              </div>
+              <input id="ask-before-new-domain" class="switch" type="checkbox" role="switch" aria-describedby="browser-domain-setting-note" disabled />
+            </div>
+            <p id="computer-prefs-error" class="form-error" role="alert" hidden></p>
+            <div id="voice-settings" class="settings-row computer-prefs-row voice-settings-row">
+              <div class="engine-field">
+                <label for="voice-provider" data-i18n="voice.settingsLabel">Messages vocaux</label>
+                <p data-i18n="voice.settingsNote">
+                  Dictez un message depuis le compositeur ; l’agent reçoit le texte transcrit. Réglage propre
+                  à ce PC.
+                </p>
+                <select id="voice-provider" class="voice-settings-select">
+                  <option value="" data-i18n="voice.providerOff">Désactivés</option>
+                  <option value="groq" data-i18n="voice.providerGroqOption">Groq · clé API</option>
+                  <option value="whisper" data-i18n="voice.providerWhisperOption">Whisper local</option>
+                </select>
+                <div id="voice-groq-fields" class="voice-settings-group" hidden>
+                  <label for="voice-groq-model" data-i18n="voice.groqModel">Modèle de transcription</label>
+                  <select id="voice-groq-model">
+                    <option value="whisper-large-v3-turbo" data-i18n="voice.modelTurbo">
+                      Whisper Large V3 Turbo · rapide
+                    </option>
+                    <option value="whisper-large-v3" data-i18n="voice.modelLarge">
+                      Whisper Large V3 · précis
+                    </option>
+                  </select>
+                  <div class="voice-key-row">
+                    <p id="voice-key-status" class="voice-key-status"></p>
+                    <button
+                      id="voice-open-providers"
+                      type="button"
+                      class="secondary-button"
+                      data-i18n="ui.gerer_les_connexions"
+                    >
+                      Gérer les connexions
+                    </button>
+                  </div>
+                </div>
+                <div id="voice-whisper-fields" class="voice-settings-group" hidden>
+                  <label for="voice-whisper-url" data-i18n="voice.whisperUrl"
+                    >Adresse du service Whisper</label
+                  >
+                  <input id="voice-whisper-url" type="url" spellcheck="false" autocomplete="off" />
+                  <p data-i18n="voice.whisperUrlNote">
+                    Point de transcription complet, par exemple un serveur whisper.cpp lancé avec --convert.
+                  </p>
+                </div>
+                <div id="voice-timeout-field" class="voice-settings-group" hidden>
+                  <label for="voice-timeout" data-i18n="voice.timeout">Délai maximal de transcription</label>
+                  <select id="voice-timeout">
+                    <option value="30000">30 s</option>
+                    <option value="90000">90 s</option>
+                    <option value="180000">3 min</option>
+                    <option value="300000">5 min</option>
+                    <option value="600000">10 min</option>
+                  </select>
+                </div>
+                <div id="voice-auto-send-field" class="voice-settings-group voice-switch-row" hidden>
+                  <div>
+                    <label for="voice-auto-send" data-i18n="voice.autoSend"
+                      >Envoyer après la transcription</label
+                    >
+                    <p data-i18n="voice.autoSendNote">
+                      Désactivé : le texte est ajouté au brouillon, sans envoi, pour que vous puissiez le
+                      compléter.
+                    </p>
+                  </div>
+                  <input id="voice-auto-send" class="switch" type="checkbox" role="switch" checked />
+                </div>
+              </div>
+            </div>
+            <p id="voice-settings-error" class="form-error" role="alert" hidden></p>
+            <p id="settings-resource-note" class="settings-footnote" data-i18n="settings.resources_scope"></p>
+          </section>
+          <section
+            id="settings-panel-sync"
+            class="settings-panel"
+            role="tabpanel"
+            tabindex="0"
+            aria-labelledby="settings-tab-sync"
+            hidden
+          >
+            <div class="settings-section-heading">
+              <h3 data-i18n="sync.title">Synchronisation</h3>
+              <p class="settings-scope" data-i18n="sync.scope"></p>
+            </div>
+            <p id="sync-error" class="form-error" role="alert" hidden></p>
+            <div id="sync-content" aria-busy="true">
+              <p class="settings-footnote" data-i18n="sync.loading">Chargement…</p>
+            </div>
+            <form id="sync-form" hidden>
+              <div class="sync-summary">
+                <p id="sync-status" class="sync-status" role="status" aria-live="polite"></p>
+                <div id="sync-roadmap-conflicts" class="sync-roadmap-conflicts" hidden></div>
+                <div class="sync-actions">
+                  <button id="sync-run" class="primary-button" type="button" data-i18n="sync.run_now" hidden>
+                    Synchroniser maintenant
+                  </button>
+                  <button id="sync-refresh" class="text-button" type="button" data-i18n="settings.refresh">
+                    Actualiser
+                  </button>
+                </div>
+                <div class="sync-device-block">
+                  <span class="project-color-label" id="sync-device-color-label" data-i18n="sync.device_color"
+                    >Couleur de cet appareil</span
+                  >
+                  <div
+                    class="project-color-group sync-device-colors"
+                    id="sync-device-colors"
+                    role="radiogroup"
+                    aria-labelledby="sync-device-color-label"
+                  >
+                    <div class="project-color-row">
+                      <button
+                        type="button"
+                        role="radio"
+                        class="project-color-swatch is-transparent"
+                        data-sync-device-color="transparent"
+                        aria-label="Par défaut"
+                        data-i18n-aria-label="sync.color_default"
+                        data-i18n-title="sync.color_default"
+                        title="Par défaut"
+                      >
+                        <span class="project-color-dot" aria-hidden="true"></span>
+                      </button>
+                      <button
+                        type="button"
+                        role="radio"
+                        class="project-color-swatch"
+                        data-sync-device-color="#0891b2"
+                        style="--swatch: #0891b2"
+                        aria-label="Cyan"
+                        data-i18n-aria-label="sync.color_cyan"
+                        data-i18n-title="sync.color_cyan"
+                        title="Cyan"
+                      >
+                        <span class="project-color-dot" aria-hidden="true"></span>
+                      </button>
+                      <button
+                        type="button"
+                        role="radio"
+                        class="project-color-swatch"
+                        data-sync-device-color="#ca8a04"
+                        style="--swatch: #ca8a04"
+                        aria-label="Jaune"
+                        data-i18n-aria-label="sync.color_yellow"
+                        data-i18n-title="sync.color_yellow"
+                        title="Jaune"
+                      >
+                        <span class="project-color-dot" aria-hidden="true"></span>
+                      </button>
+                      <button
+                        type="button"
+                        role="radio"
+                        class="project-color-swatch"
+                        data-sync-device-color="#c026d3"
+                        style="--swatch: #c026d3"
+                        aria-label="Fuchsia"
+                        data-i18n-aria-label="sync.color_fuchsia"
+                        data-i18n-title="sync.color_fuchsia"
+                        title="Fuchsia"
+                      >
+                        <span class="project-color-dot" aria-hidden="true"></span>
+                      </button>
+                      <button
+                        type="button"
+                        role="radio"
+                        class="project-color-swatch"
+                        data-sync-device-color="#64748b"
+                        style="--swatch: #64748b"
+                        aria-label="Ardoise"
+                        data-i18n-aria-label="sync.color_slate"
+                        data-i18n-title="sync.color_slate"
+                        title="Ardoise"
+                      >
+                        <span class="project-color-dot" aria-hidden="true"></span>
+                      </button>
+                      <button
+                        type="button"
+                        role="radio"
+                        class="project-color-swatch"
+                        data-sync-device-color="#92400e"
+                        style="--swatch: #92400e"
+                        aria-label="Marron"
+                        data-i18n-aria-label="sync.color_brown"
+                        data-i18n-title="sync.color_brown"
+                        title="Marron"
+                      >
+                        <span class="project-color-dot" aria-hidden="true"></span>
+                      </button>
+                    </div>
+                  </div>
+                  <p class="settings-footnote" data-i18n="sync.device_color_note"></p>
+                </div>
+                <p class="settings-footnote" data-i18n="sync.intro"></p>
+              </div>
+              <section id="sync-projects" class="sync-projects" hidden>
+                <h4 data-i18n="sync.projects_title">Projets synchronisés</h4>
+                <div id="sync-projects-list"></div>
+                <p id="sync-projects-empty" class="settings-footnote" data-i18n="sync.projects_empty">
+                  Lancez une synchronisation pour voir les projets des autres PC.
+                </p>
+                <div id="sync-devices-wrap">
+                  <h5 data-i18n="sync.devices_title">Appareils</h5>
+                  <div id="sync-devices-list"></div>
+                  <p id="sync-devices-empty" class="settings-footnote" data-i18n="sync.devices_empty" hidden>
+                    Aucun autre appareil vu pour le moment.
+                  </p>
+                </div>
+              </section>
+              <details id="sync-config" class="sync-config">
+                <summary data-i18n="sync.config">Configuration</summary>
+                <div class="sync-field">
+                  <label for="sync-url" data-i18n="sync.url">URL du bucket R2</label>
+                  <input
+                    id="sync-url"
+                    name="url"
+                    type="url"
+                    autocomplete="off"
+                    spellcheck="false"
+                    data-i18n-placeholder="sync.url_placeholder"
+                    placeholder="https://mon-compte.r2.cloudflarestorage.com/mon-bucket"
+                  />
+                  <p class="settings-footnote" data-i18n="sync.url_note"></p>
+                </div>
+                <div class="sync-field">
+                  <label for="sync-access-key" data-i18n="sync.access_key">Access Key ID</label>
+                  <input id="sync-access-key" name="accessKeyId" autocomplete="off" spellcheck="false" />
+                </div>
+                <div class="sync-field">
+                  <label for="sync-secret" data-i18n="sync.secret">Secret Access Key</label>
+                  <input
+                    id="sync-secret"
+                    name="secretAccessKey"
+                    type="password"
+                    autocomplete="new-password"
+                  />
+                </div>
+                <div class="sync-field">
+                  <label for="sync-passphrase" data-i18n="sync.passphrase">Phrase de chiffrement</label>
+                  <input id="sync-passphrase" name="passphrase" type="password" autocomplete="new-password" />
+                  <p class="settings-footnote" data-i18n="sync.passphrase_note"></p>
+                </div>
+                <div class="sync-field">
+                  <label for="sync-device" data-i18n="sync.device">Nom de cet appareil</label>
+                  <input
+                    id="sync-device"
+                    name="device"
+                    autocomplete="off"
+                    data-i18n-placeholder="sync.device_placeholder"
+                    placeholder="Par exemple : PC bureau"
+                  />
+                </div>
+
+                <div class="sync-actions">
+                  <button id="sync-save" class="secondary-button" type="submit" data-i18n="sync.save_test">
+                    Enregistrer et tester
+                  </button>
+                  <button
+                    id="sync-forget"
+                    class="primary-button danger-button"
+                    type="button"
+                    data-i18n="sync.forget"
+                    hidden
+                  >
+                    Oublier la configuration
+                  </button>
+                </div>
+              </details>
+            </form>
+          </section>
+          <section
+            id="settings-panel-notifications"
+            class="settings-panel"
+            role="tabpanel"
+            tabindex="0"
+            aria-labelledby="settings-tab-notifications"
+            hidden
+          >
+            <div class="settings-section-heading">
+              <h3 data-i18n="notifications.title">Notifications</h3>
+              <p class="settings-scope" data-i18n="notifications.scope">Application Windows · Ce PC</p>
+            </div>
+            <p
+              id="notifications-desktop-note"
+              class="settings-footnote"
+              data-i18n="notifications.desktopOnly"
+              hidden
+            >
+              Ouvrez cette page dans l’application Windows à jour pour régler ses notifications.
+            </p>
+            <div id="notification-options" hidden>
+              <div class="settings-row">
+                <div>
+                  <label for="notify-questions" data-i18n="notifications.questions"
+                    >Question de l’agent</label
+                  >
+                  <p data-i18n="notifications.questionsNote">Quand une question attend votre réponse.</p>
+                </div>
+                <input id="notify-questions" class="switch" type="checkbox" role="switch" checked disabled />
+              </div>
+              <div class="settings-row">
+                <div>
+                  <label for="notify-turn-complete" data-i18n="notifications.turnComplete"
+                    >Fin de tour de l’agent</label
+                  >
+                  <p data-i18n="notifications.turnCompleteNote">
+                    Quand l’agent termine ou rencontre une erreur. Les arrêts manuels restent silencieux.
+                  </p>
+                </div>
+                <input
+                  id="notify-turn-complete"
+                  class="switch"
+                  type="checkbox"
+                  role="switch"
+                  checked
+                  disabled
+                />
+              </div>
+              <p class="settings-footnote" data-i18n="notifications.focusNote">
+                Aucune notification lorsque le Studio est au premier plan.
+              </p>
+              <p class="settings-footnote" data-i18n="notifications.windowsNote">
+                Les réglages de notification et le mode Ne pas déranger de Windows s’appliquent également.
+              </p>
+            </div>
+            <div id="push-options" hidden>
+              <div class="settings-section-heading">
+                <h3 data-i18n="push.title">Notifications mobiles</h3>
+                <p class="settings-scope" data-i18n="push.scope">PWA · Cet appareil</p>
+              </div>
+              <div class="settings-row">
+                <div>
+                  <label for="push-enable" data-i18n="push.enable">Alertes sur cet appareil</label>
+                  <p data-i18n="push.enableNote">Questions et fins de tour, même si la PWA est fermée.</p>
+                </div>
+                <input id="push-enable" class="switch" type="checkbox" role="switch" />
+              </div>
+              <div class="settings-row">
+                <div>
+                  <label for="push-questions" data-i18n="push.questions">Questions</label>
+                  <p data-i18n="push.questionsNote">Quand une question attend votre réponse.</p>
+                </div>
+                <input id="push-questions" class="switch" type="checkbox" role="switch" checked />
+              </div>
+              <div class="settings-row">
+                <div>
+                  <label for="push-turn-complete" data-i18n="push.turnComplete">Fins de tour</label>
+                  <p data-i18n="push.turnCompleteNote">Quand le tour se termine, en succès ou en erreur.</p>
+                </div>
+                <input id="push-turn-complete" class="switch" type="checkbox" role="switch" checked />
+              </div>
+              <p class="settings-footnote" data-i18n="push.consentNote">
+                L’inscription persiste jusqu’à désactivation. La déconnexion ne la supprime pas.
+              </p>
+              <p class="settings-footnote" data-i18n="push.requirementsNote">
+                PWA installée en HTTPS, notifications autorisées, PC allumé et Tailscale connecté.
+              </p>
+              <p id="push-error" class="form-error" role="alert" hidden></p>
+            </div>
+            <p id="push-unsupported" class="settings-footnote" hidden>
+              <span data-i18n="push.unsupported"
+                >Push non pris en charge ici : utilisez la PWA installée en HTTPS.</span
+              >
+            </p>
+            <p id="notifications-error" class="form-error" role="alert" hidden></p>
+          </section>
+          <section
+            id="settings-panel-remote"
+            class="settings-panel"
+            role="tabpanel"
+            tabindex="0"
+            aria-labelledby="settings-tab-remote"
+            hidden
+          >
+            <div class="settings-section-heading">
+              <h3 data-i18n="settings.remote">Accès distant</h3>
+              <p class="settings-scope" data-i18n="settings.scope_pc"></p>
+            </div>
+            <div id="remote-access-settings">
+              <div class="settings-toolbar">
+                <p data-i18n="settings.remote_intro"></p>
+                <button id="network-refresh" class="text-button" data-i18n="settings.refresh">
+                  Actualiser
+                </button>
+              </div>
+              <p id="network-error" class="form-error" role="alert" hidden></p>
+              <div id="network-content" aria-busy="true">
+                <p class="settings-footnote" data-i18n="settings.loading">Chargement…</p>
+              </div>
+              <div id="network-new-code" class="network-new-code" hidden>
+                <strong data-i18n="settings.new_code">Votre code d’accès</strong>
+                <p data-i18n="settings.new_code_note"></p>
+                <div>
+                  <output id="network-generated-code"></output
+                  ><button id="network-copy-code" class="secondary-button" data-i18n="settings.copy_code">
+                    Copier le code</button
+                  ><button id="network-dismiss-code" class="text-button" data-i18n="settings.code_saved">
+                    J’ai noté le code
+                  </button>
+                </div>
+              </div>
+              <div id="network-security" hidden>
+                <div class="settings-row">
+                  <div>
+                    <label for="network-read-only" data-i18n="settings.permissions"
+                      >Autorisations à distance</label
+                    >
+                    <p data-i18n="settings.permissions_note"></p>
+                  </div>
+                  <select id="network-read-only">
+                    <option value="false" data-i18n="settings.full_access">Contrôle complet</option>
+                    <option value="true" data-i18n="settings.read_only">Lecture seule</option>
+                  </select>
+                </div>
+                <div class="settings-row">
+                  <div>
+                    <label for="open-remote-access" data-i18n="settings.pin">Code PIN</label>
+                    <p data-i18n="settings.pin_note">Commun au LAN et à Tailscale.</p>
+                  </div>
+                  <button
+                    id="open-remote-access"
+                    type="button"
+                    class="secondary-button"
+                    data-i18n="ui.changer_le_code"
+                  >
+                    Changer le code
+                  </button>
+                </div>
+              </div>
+            </div>
+            <section class="passkey-settings" aria-labelledby="passkey-heading">
+              <h4 id="passkey-heading" data-i18n="passkeys.title"></h4>
+              <p id="passkey-hint" class="settings-footnote"></p>
+              <button
+                id="passkey-add"
+                class="secondary-button"
+                type="button"
+                data-i18n="passkeys.add"
+                hidden
+              ></button>
+              <div id="passkey-list"></div>
+              <p id="passkey-status" class="settings-footnote" role="status"></p>
+            </section>
+          </section>
+          <section
+            id="settings-panel-system"
+            class="settings-panel"
+            role="tabpanel"
+            tabindex="0"
+            aria-labelledby="settings-tab-system"
+            hidden
+          >
+            <div class="settings-section-heading">
+              <h3 data-i18n="settings.system">Système</h3>
+              <p class="settings-scope" data-i18n="settings.scope_studio"></p>
+            </div>
+            <div class="settings-about">
+              <span class="status-dot"></span>
+              <div>
+                <strong>Prime Agent Studio</strong>
+                <p id="settings-runtime" data-i18n="ui.interface_locale_pour_prime_agent">
+                  Interface locale pour Prime Agent
+                </p>
+              </div>
+            </div>
+            <dl id="settings-system-info" class="settings-system-info"></dl>
+            <div class="settings-row" id="settings-components-row" hidden>
+              <div>
+                <label data-i18n="settings.components">Composants du Studio</label>
+                <p data-i18n="settings.components_note"></p>
+              </div>
+              <button id="settings-components" class="secondary-button" data-i18n="settings.components_open">
+                Configurer
+              </button>
+            </div>
+            <div class="settings-row" id="settings-storage-row" hidden>
+              <div>
+                <label data-i18n="settings.storage">Stockage</label>
+                <p data-i18n="settings.storage_note"></p>
+              </div>
+              <button id="settings-storage" class="secondary-button" data-i18n="settings.storage_open">
+                Ouvrir
+              </button>
+            </div>
+            <div class="settings-row" id="settings-autostart-row" hidden>
+              <div>
+                <label for="settings-autostart" data-i18n="settings.autostart">Démarrer avec Windows</label>
+                <p data-i18n="settings.autostart_note"></p>
+              </div>
+              <input id="settings-autostart" class="switch" type="checkbox" role="switch" />
+            </div>
+            <div class="settings-row" id="settings-port-row" hidden>
+              <div>
+                <label for="settings-port" data-i18n="settings.port_label"
+                  >Port local (application de bureau)</label
+                >
+                <p data-i18n="settings.local_port_note"></p>
+              </div>
+              <div class="settings-port-fields">
+                <input
+                  id="settings-port"
+                  type="number"
+                  min="1"
+                  max="65535"
+                  step="1"
+                  inputmode="numeric"
+                  autocomplete="off"
+                />
+                <button id="settings-port-apply" class="secondary-button" data-i18n="settings.port_apply">
+                  Appliquer
+                </button>
+              </div>
+            </div>
+            <p
+              id="settings-port-status"
+              class="settings-footnote"
+              role="status"
+              aria-live="polite"
+              hidden
+            ></p>
+            <p id="settings-system-error" class="form-error" role="alert" hidden></p>
+            <div class="settings-row">
+              <div>
+                <label data-i18n="settings.diagnostics">Diagnostic</label>
+                <p data-i18n="settings.diagnostics_note"></p>
+              </div>
+              <button id="settings-copy-diagnostics" class="secondary-button" data-i18n="settings.copy">
+                Copier
+              </button>
+            </div>
+            <div class="settings-row" id="settings-logs-row">
+              <div>
+                <label data-i18n="settings.logs">Journaux du Studio</label>
+                <p data-i18n="settings.logs_note"></p>
+              </div>
+              <button id="settings-open-logs" class="secondary-button">
+                <span data-icon="folder"></span
+                ><span data-i18n="settings.open_folder">Ouvrir le dossier</span>
+              </button>
+            </div>
+          </section>
+          <section
+            id="settings-panel-updates"
+            class="settings-panel"
+            role="tabpanel"
+            tabindex="0"
+            aria-labelledby="settings-tab-updates"
+            hidden
+          >
+            <div class="settings-section-heading">
+              <h3 data-i18n="updates.title">Mise à jour</h3>
+              <p class="settings-scope" data-i18n="updates.scope"></p>
+            </div>
+            <p id="studio-update-browser" class="settings-footnote" data-i18n="updates.browser" hidden></p>
+            <div id="studio-update-remote" hidden>
+              <h4 class="update-remote-title" data-i18n="updates.remote_title"></h4>
+              <dl class="update-versions">
+                <dt data-i18n="updates.installed_version"></dt>
+                <dd id="studio-update-remote-installed">—</dd>
+                <dt data-i18n="updates.published_version"></dt>
+                <dd id="studio-update-remote-published">—</dd>
+              </dl>
+              <p id="studio-update-remote-status" class="update-status" role="status" aria-live="polite"></p>
+              <details id="studio-update-remote-notes" class="update-notes" hidden>
+                <summary data-i18n="updates.notes"></summary>
+                <div id="studio-update-remote-notes-body" class="markdown update-notes-body"></div>
+              </details>
+              <div class="update-actions">
+                <button
+                  id="studio-update-remote-request"
+                  class="primary-button"
+                  data-i18n="updates.request_install"
+                  hidden
+                ></button>
+                <button
+                  id="studio-update-remote-check"
+                  class="secondary-button"
+                  data-i18n="updates.check"
+                ></button>
+              </div>
+              <p id="studio-update-remote-hint" class="settings-footnote"></p>
+            </div>
+            <div id="studio-update-native" hidden>
+              <div class="update-overview">
+                <p id="studio-update-status" class="update-status" role="status" aria-live="polite"></p>
+                <dl class="update-versions">
+                  <dt data-i18n="updates.app_version"></dt>
+                  <dd id="studio-update-app-version">?</dd>
+                  <dt data-i18n="updates.server_version"></dt>
+                  <dd id="studio-update-server-version">?</dd>
+                </dl>
+                <p id="studio-update-server-note" class="settings-footnote"></p>
+                <p id="studio-update-agents" class="settings-footnote"></p>
+              </div>
+              <div id="studio-update-operation" class="update-operation" hidden>
+                <progress id="studio-update-progress" max="100" hidden></progress>
+                <p id="studio-update-progress-detail" class="settings-footnote"></p>
+                <p id="studio-update-progress-wait" class="settings-footnote" role="status"></p>
+                <button
+                  id="studio-update-stop-operation"
+                  class="secondary-button"
+                  data-i18n="updates.cancel_operation"
+                  hidden
+                ></button>
+              </div>
+              <label class="update-option" id="studio-update-prerelease-row">
+                <input type="checkbox" id="studio-update-prereleases" />
+                <span>
+                  <span data-i18n="updates.prereleases_label">Inclure les prereleases (beta)</span>
+                  <br />
+                  <span class="settings-footnote" data-i18n="updates.prereleases_note"
+                    >Versions beta expérimentales, parfois instables. Aucune vérification automatique.</span
+                  >
+                </span>
+              </label>
+              <div class="update-actions">
+                <button id="studio-update-check" class="secondary-button" data-i18n="updates.check"></button>
+                <button
+                  id="studio-update-install"
+                  class="primary-button"
+                  data-i18n="updates.update_studio"
+                  hidden
+                ></button>
+                <button
+                  id="studio-update-repair"
+                  class="primary-button"
+                  data-i18n="updates.repair_studio"
+                  hidden
+                ></button>
+                <button
+                  id="studio-update-restart"
+                  class="secondary-button"
+                  data-i18n="updates.restart_now"
+                ></button>
+              </div>
+              <p id="studio-update-action-note" class="settings-footnote"></p>
+              <details id="studio-update-details" class="update-notes">
+                <summary data-i18n="updates.details"></summary>
+                <p id="studio-update-provenance" class="settings-footnote"></p>
+                <div id="studio-update-components" class="update-components" hidden>
+                  <h4 data-i18n="components.title"></h4>
+                  <ul id="studio-update-components-detail-list" class="component-details"></ul>
+                </div>
+                <details id="studio-update-notes" class="update-notes" hidden>
+                  <summary data-i18n="updates.notes"></summary>
+                  <div id="studio-update-notes-body" class="markdown update-notes-body"></div>
+                </details>
+                <pre id="studio-update-operation-detail" class="update-diagnostic" hidden></pre>
+              </details>
+            </div>
+            <p id="studio-update-error" class="form-error" role="alert" hidden></p>
+            <a
+              class="update-release-link"
+              href="https://github.com/zerr0o/prime-agent-studio/releases/latest"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-i18n="updates.releases"
+            ></a>
+          </section>
+        </div>
+      </div>
+      <div class="modal-actions settings-actions">
+        <button id="logout-button" class="danger-text" type="button" hidden>
+          <span data-i18n="ui.se_deconnecter">Se déconnecter</span></button
+        ><button class="primary-button" data-close-dialog data-i18n="ui.termine">Terminé</button>
+      </div>
+    </dialog>
+    <dialog
+      id="studio-update-confirm"
+      class="modal update-confirm"
+      aria-labelledby="studio-update-confirm-title"
+      aria-describedby="studio-update-confirm-note"
+    >
+      <div class="modal-heading"><h2 id="studio-update-confirm-title"></h2></div>
+      <p id="studio-update-confirm-note"></p>
+      <div class="modal-actions">
+        <button
+          id="studio-update-cancel"
+          class="secondary-button"
+          data-i18n="updates.cancel"
+          autofocus
+        ></button>
+        <button id="studio-update-proceed" class="primary-button"></button>
+      </div>
+    </dialog>
+    <dialog
+      id="storage-dialog"
+      class="modal storage-dialog"
+      aria-labelledby="storage-title"
+      aria-describedby="storage-intro"
+    >
+      <div class="modal-heading storage-heading">
+        <span class="modal-icon" data-icon="archive"></span>
+        <div>
+          <h2 id="storage-title" data-i18n="storage.title">Stockage</h2>
+          <p id="storage-intro" data-i18n="storage.intro"></p>
+        </div>
+        <button
+          class="icon-button"
+          type="button"
+          data-close-dialog
+          aria-label="Fermer"
+          data-i18n-aria-label="ui.fermer"
+          data-icon="x"
+        ></button>
+      </div>
+      <div class="storage-body">
+        <div class="storage-overview">
+          <dl class="storage-figures">
+            <div>
+              <dt data-i18n="storage.logical">Taille apparente</dt>
+              <dd id="storage-logical">—</dd>
+            </div>
+            <div>
+              <dt data-i18n="storage.allocated">Occupé sur le disque</dt>
+              <dd id="storage-allocated">—</dd>
+            </div>
+            <div>
+              <dt data-i18n="storage.reclaimable">Récupérable</dt>
+              <dd id="storage-reclaimable">—</dd>
+            </div>
+          </dl>
+          <button id="storage-measure" class="secondary-button" type="button">
+            <span data-icon="refresh"></span><span data-i18n="storage.measure">Mesurer</span>
+          </button>
+        </div>
+        <p class="storage-note" data-i18n="storage.links_note"></p>
+        <div id="storage-results" hidden>
+          <label for="storage-search" class="sr-only" data-i18n="storage.search_label"
+            >Rechercher un paquet</label
+          >
+          <div class="model-search-field storage-search">
+            <span data-icon="search"></span
+            ><input
+              id="storage-search"
+              type="search"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Rechercher un paquet…"
+              data-i18n-placeholder="storage.search_placeholder"
+            />
+          </div>
+          <div class="storage-list-head">
+            <span id="storage-count"></span>
+            <span data-i18n="storage.apparent"></span>
+            <span data-i18n="storage.sorted"></span>
+          </div>
+          <ul id="storage-list" class="storage-list"></ul>
+          <p id="storage-empty" class="storage-note" hidden></p>
+        </div>
+      </div>
+      <div id="storage-feedback" hidden>
+        <span id="storage-spinner" class="spinner" aria-hidden="true" hidden></span>
+        <span id="storage-status" role="status"></span>
+        <span id="storage-error" role="alert" hidden></span>
+        <span id="storage-elapsed" aria-hidden="true" hidden></span>
+      </div>
+      <div class="modal-actions storage-actions">
+        <span id="storage-selection" class="storage-selection" role="status" aria-live="polite"></span>
+        <button id="storage-clean-all" class="secondary-button" type="button" data-i18n="storage.clean_all" hidden>
+          Tout nettoyer
+        </button>
+        <button id="storage-clean" class="primary-button" type="button" data-i18n="storage.clean_selection" disabled>
+          Nettoyer la sélection
+        </button>
+      </div>
+    </dialog>
+    <dialog
+      id="storage-confirm"
+      class="modal compact"
+      aria-labelledby="storage-confirm-title"
+      aria-describedby="storage-confirm-note"
+    >
+      <h2 id="storage-confirm-title"></h2>
+      <p id="storage-confirm-note"></p>
+      <p id="storage-confirm-names"></p>
+      <ul class="archive-warnings">
+        <li data-i18n="storage.warn_download"></li>
+        <li id="storage-confirm-envs" data-i18n="storage.warn_envs"></li>
+        <li data-i18n="storage.warn_scope"></li>
+      </ul>
+      <div class="modal-actions">
+        <button class="secondary-button" type="button" data-close-dialog data-i18n="ui.annuler" autofocus>
+          Annuler
+        </button>
+        <button id="storage-confirm-proceed" class="primary-button danger-button" type="button"></button>
+      </div>
+    </dialog>
+    <dialog id="remote-access-dialog" class="modal" aria-labelledby="remote-access-title">
+      <div class="modal-heading">
+        <h2 id="remote-access-title" data-i18n="ui.code_d_acces_mobile">Code d’accès mobile</h2>
+        <button
+          class="icon-button"
+          type="button"
+          data-close-dialog
+          aria-label="Fermer"
+          data-i18n-aria-label="ui.fermer"
+          data-icon="x"
+        ></button>
+      </div>
+      <p id="remote-access-status" role="status"></p>
+      <form id="remote-code-form">
+        <fieldset id="remote-code-fields" class="remote-code-fields" disabled>
+          <label for="remote-code"
+            ><span data-i18n="ui.nouveau_code_8_chiffres">Nouveau code · 8 chiffres </span
+            ><input
+              id="remote-code"
+              type="password"
+              inputmode="numeric"
+              pattern="[0-9]{8}"
+              maxlength="8"
+              minlength="8"
+              autocomplete="new-password"
+              required
+            />
+          </label>
+          <label for="remote-code-confirmation"
+            ><span data-i18n="ui.confirmer_le_nouveau_code">Confirmer le nouveau code </span
+            ><input
+              id="remote-code-confirmation"
+              type="password"
+              inputmode="numeric"
+              pattern="[0-9]{8}"
+              maxlength="8"
+              minlength="8"
+              autocomplete="new-password"
+              required
+            />
+          </label>
+          <label class="remote-code-reveal"
+            ><input id="show-remote-code" type="checkbox" /><span data-i18n="ui.afficher_les_codes"
+              >Afficher les codes</span
+            ></label
+          >
+        </fieldset>
+        <p
+          class="remote-code-note"
+          data-i18n="ui.les_appareils_connectes_devront_saisir_le_nouveau_code_vos_agents"
+        >
+          Les appareils connectés devront saisir le nouveau code. Vos agents continuent de travailler.
+        </p>
+        <p id="remote-code-error" class="form-error" role="alert" hidden></p>
+        <div class="modal-actions">
+          <button type="button" class="secondary-button" data-close-dialog data-i18n="ui.annuler">
+            Annuler
+          </button>
+          <button
+            id="save-remote-code"
+            type="submit"
+            class="primary-button"
+            disabled
+            data-i18n="ui.changer_le_code"
+          >
+            Changer le code
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="model-config-dialog" class="modal model-config-modal">
+      <div class="modal-heading model-config-heading">
+        <div class="modal-icon" aria-hidden="true" data-icon="model"></div>
+        <div>
+          <h2 data-i18n="ui.configurer_les_modeles">Configurer les modèles</h2>
+          <p data-i18n="ui.les_definitions_sont_enregistrees_localement_dans_prime_agent">
+            Les définitions sont enregistrées localement dans Prime Agent.
+          </p>
+          <p id="model-autosave-status" role="status"></p>
+        </div>
+        <button
+          class="icon-button"
+          type="button"
+          data-close-dialog
+          aria-label="Fermer"
+          data-i18n-aria-label="ui.fermer"
+          data-icon="x"
+        ></button>
+      </div>
+      <div
+        id="model-config-loading"
+        class="model-config-loading"
+        role="status"
+        data-i18n="ui.chargement_de_la_configuration"
+      >
+        Chargement de la configuration…
+      </div>
+      <div id="model-config-content" hidden>
+        <section id="model-config-list-view">
+          <article class="model-defaults-card">
+            <div class="model-defaults-heading">
+              <div>
+                <span class="model-config-kicker" data-i18n="ui.comportement_natif_prime_agent"
+                  >COMPORTEMENT NATIF PRIME AGENT</span
+                >
+                <h3 data-i18n="ui.modeles_par_defaut">Modèles par défaut</h3>
+              </div>
+            </div>
+            <div class="model-defaults-grid subagent-controls">
+              <div class="subagent-model-field">
+                <label for="default-main-model" data-i18n="ui.agent_principal">Agent principal</label>
+                <button
+                  id="default-main-model"
+                  class="model-picker-button"
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-controls="model-dialog"
+                  aria-expanded="false"
+                >
+                  <span class="subagent-model-icon" data-icon="model"></span>
+                  <span class="model-picker-selection"
+                    ><span class="model-picker-name"
+                      ><span data-i18n="ui.choix_automatique">Choix automatique</span></span
+                    ><span class="model-picker-provider" data-i18n="ui.configuration_prime_agent"
+                      >Configuration Prime Agent</span
+                    ></span
+                  >
+                  <span class="model-picker-chevron" data-icon="chevron"></span>
+                </button>
+              </div>
+            </div>
+            <p
+              class="model-defaults-note"
+              data-i18n="ui.le_modele_principal_s_applique_aux_nouvelles_sessions_les_session"
+            >
+              Le modèle principal s’applique aux nouvelles sessions. Les sessions en cours conservent leur
+              modèle.
+            </p>
+          </article>
+          <article id="subagent-settings" class="model-defaults-card subagent-settings"></article>
+          <article id="preset-settings" class="model-defaults-card" tabindex="-1" aria-labelledby="preset-title">
+            <div class="subagent-heading"><h3 id="preset-title" data-i18n="presets.title">Presets</h3>
+              <button type="button" class="secondary-button" id="preset-add"><span data-icon="plus"></span><span data-i18n="presets.create">Créer un preset</span></button>
+            </div>
+            <p class="model-defaults-note" data-i18n="presets.summary">Jusqu’à quatre configurations pour les nouvelles conversations.</p>
+            <div id="preset-list"></div><form id="preset-form" class="subagent-form" hidden></form>
+          </article>
+          <div class="model-config-section-heading">
+            <div>
+              <h3 data-i18n="ui.vos_modeles_personnalises">Vos modèles personnalisés</h3>
+              <p id="model-config-count" data-i18n="ui.aucun_modele_configure">Aucun modèle configuré</p>
+            </div>
+            <button id="add-custom-model" class="secondary-button" type="button">
+              <span data-icon="plus"></span><span data-i18n="ui.ajouter">Ajouter </span>
+            </button>
+          </div>
+          <div id="model-provider-list" class="model-provider-list" hidden></div>
+          <div id="custom-model-list" class="custom-model-list"></div>
+          <div
+            id="model-config-empty"
+            class="model-config-empty"
+            hidden
+            data-i18n="ui.aucun_modele_personnalise_ajoutez_une_definition_pour_un_fourniss"
+          >
+            Aucun modèle personnalisé. Ajoutez une définition pour un fournisseur compatible.
+          </div>
+          <p class="model-config-local-note">
+            <span data-icon="shield"></span
+            ><span
+              ><span data-i18n="ui.ce_configurateur_reste_sur_cet_ordinateur_les_cles_enregistrees_n"
+                >Ce configurateur reste sur cet ordinateur. Les clés enregistrées ne sont jamais renvoyées au
+                navigateur. Pour une nouvelle clé, indiquez uniquement le nom de sa variable
+                d’environnement.</span
+              ></span
+            >
+          </p>
+        </section>
+        <form id="model-config-form" hidden novalidate>
+          <div class="model-config-form-heading">
+            <div>
+              <span class="model-config-kicker" data-i18n="ui.definition_prime_agent"
+                >DÉFINITION PRIME AGENT</span
+              >
+              <h3 id="model-config-form-title" data-i18n="ui.ajouter_un_modele">Ajouter un modèle</h3>
+            </div>
+            <button id="back-model-config" class="secondary-button" type="button" data-i18n="ui.retour">
+              Retour
+            </button>
+          </div>
+          <div class="model-config-grid">
+            <label for="custom-model-provider-name"
+              ><span data-i18n="ui.nom_du_fournisseur_affiche"> Nom du fournisseur </span
+              ><input
+                id="custom-model-provider-name"
+                maxlength="120"
+                autocomplete="off"
+                placeholder="ex. Mon fournisseur"
+                data-i18n-placeholder="example.providerName"
+              />
+            </label>
+            <label for="custom-model-provider"
+              ><span data-i18n="ui.identifiant_du_fournisseur_facultatif"
+                > Identifiant du fournisseur (facultatif) </span
+              ><input
+                id="custom-model-provider"
+                maxlength="100"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="ex. opencode"
+                data-i18n-placeholder="example.provider"
+              />
+            </label>
+            <label for="custom-model-id"
+              ><span data-i18n="ui.identifiant_du_modele"> Identifiant du modèle </span
+              ><input
+                id="custom-model-id"
+                required
+                maxlength="300"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="ex. mon-modele"
+                data-i18n-placeholder="example.model"
+              />
+            </label>
+            <label class="model-config-wide" for="custom-model-name"
+              ><span data-i18n="ui.nom_affiche"> Nom affiché </span
+              ><input id="custom-model-name" required maxlength="200" autocomplete="off" />
+            </label>
+            <label for="custom-model-api"
+              ><span data-i18n="ui.protocole_api"> Protocole API </span
+              ><select id="custom-model-api" required>
+                <option value="openai-responses">OpenAI Responses</option>
+                <option value="openai-completions">OpenAI Chat Completions</option>
+                <option value="anthropic-messages">Anthropic Messages</option>
+                <option value="google-generative-ai">Google Generative AI</option>
+              </select>
+            </label>
+            <label class="model-config-wide" for="custom-model-key"
+              ><span data-i18n="ui.cle_api"> API 密钥 </span
+              ><input
+                id="custom-model-key"
+                type="password"
+                maxlength="8192"
+                autocomplete="new-password"
+                spellcheck="false"
+                placeholder="sk-..."
+              />
+            </label>
+            <label for="custom-model-credential"
+              ><span data-i18n="ui.ou_variable_de_cle_api"> ou nom de variable d’environnement </span
+              ><input
+                id="custom-model-credential"
+                maxlength="128"
+                autocomplete="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                placeholder="ex. PROVIDER_API_KEY"
+                data-i18n-placeholder="example.keyVariable"
+              />
+            </label>
+            <label class="model-config-wide" for="custom-model-url"
+              ><span data-i18n="ui.adresse_de_base_de_l_api"> Adresse de base de l’API </span
+              ><input
+                id="custom-model-url"
+                type="url"
+                required
+                maxlength="2048"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="https://api.exemple.fr/v1"
+                data-i18n-placeholder="example.baseUrl"
+              />
+            </label>
+            <label for="custom-model-context"
+              ><span data-i18n="ui.fenetre_de_contexte"> Fenêtre de contexte </span
+              ><input id="custom-model-context" type="number" required min="1" max="16777216" step="1" />
+            </label>
+            <label for="custom-model-output"
+              ><span data-i18n="ui.sortie_maximale"> Sortie maximale </span
+              ><input id="custom-model-output" type="number" required min="1" max="16777216" step="1" />
+            </label>
+          </div>
+          <div class="model-fetch" id="model-fetch">
+            <div class="model-fetch-head">
+              <div>
+                <strong data-i18n="models.fetch_title">Obtenir la liste des modèles</strong>
+                <p data-i18n="models.fetch_note">
+                  Lit la liste exposée par l’adresse et la clé ci-dessus, puis ajoute plusieurs modèles
+                  d’un coup.
+                </p>
+              </div>
+              <button id="fetch-models" class="secondary-button" type="button">
+                <span data-icon="download"></span><span data-i18n="models.fetch"> Obtenir les modèles </span>
+              </button>
+            </div>
+            <p id="fetch-models-status" class="model-fetch-status" role="status" hidden></p>
+            <div id="fetch-models-panel" hidden>
+              <div class="model-fetch-toolbar">
+                <input
+                  id="fetch-models-search"
+                  type="search"
+                  autocomplete="off"
+                  placeholder="Rechercher un modèle"
+                  data-i18n-placeholder="models.search"
+                />
+                <button id="fetch-models-all" class="secondary-button" type="button" data-i18n="models.select_all">
+                  Tout sélectionner
+                </button>
+                <span id="fetch-models-count" class="model-fetch-count"></span>
+              </div>
+              <div id="fetch-models-list" class="model-fetch-list"></div>
+              <div class="model-fetch-actions">
+                <button id="fetch-models-add" class="primary-button" type="button">
+                  <span data-icon="plus"></span><span id="fetch-models-add-label">Ajouter la sélection</span>
+                </button>
+                <button id="fetch-models-close" class="secondary-button" type="button" data-i18n="ui.fermer">
+                  Fermer
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="model-capability-options">
+            <label
+              ><input id="custom-model-reasoning" type="checkbox" /><span data-i18n="ui.raisonnement">
+                Raisonnement</span
+              ></label
+            >
+            <label
+              ><input id="custom-model-image" type="checkbox" /><span data-i18n="ui.images_en_entree">
+                Images en entrée</span
+              ></label
+            >
+          </div>
+          <p
+            class="model-config-field-note"
+            data-i18n="ui.la_cle_saisie_est_enregistree_uniquement_sur_cet_ordinateur_dans"
+          >
+            La clé saisie est enregistrée uniquement sur cet ordinateur, dans models.json, et n’est
+            jamais renvoyée au navigateur. Laissez le champ vide pour conserver la clé existante. Si
+            vous préférez une variable d’environnement, indiquez son nom.
+          </p>
+          <div id="model-config-error" class="form-error" role="alert" hidden></div>
+        </form>
+      </div>
+    </dialog>
+    <dialog id="worktree-dialog" class="modal" aria-labelledby="worktree-title">
+      <form id="worktree-form" method="dialog">
+        <div class="modal-heading">
+          <span class="modal-icon" data-icon="plus"></span
+          ><button
+            class="icon-button"
+            type="button"
+            data-close-dialog
+            aria-label="Fermer"
+            data-i18n-aria-label="ui.fermer"
+            data-icon="x"
+          ></button>
+        </div>
+        <h2 id="worktree-title" data-i18n="worktrees.creer_tache">Créer une tâche isolée</h2>
+        <div class="wt-field">
+          <span id="worktree-mode-label" data-i18n="worktrees.mode_conversation">Mode de conversation</span>
+          <label class="wt-radio"
+            ><input type="radio" name="worktree-mode" value="current" checked /><span
+              ><strong data-i18n="worktrees.mode_projet">Projet actuel</strong
+              ><small data-i18n="worktrees.mode_projet_note"
+                >Continuer dans le dossier du projet, comportement habituel.</small
+              ></span
+            ></label
+          >
+          <label class="wt-radio"
+            ><input type="radio" name="worktree-mode" value="isolated" /><span
+              ><strong data-i18n="worktrees.mode_isole">Tâche isolée</strong
+              ><small data-i18n="worktrees.mode_isole_note"
+                >Travailler dans un dossier de tâche séparé. La session et ses sous-agents partagent ce
+                dossier. Aucune fusion, aucun envoi, aucune installation automatique.</small
+              ></span
+            ></label
+          >
+        </div>
+        <div id="worktree-name-field" class="wt-field" hidden>
+          <label for="worktree-name" data-i18n="worktrees.nom_tache">Nom du worktree</label>
+          <input
+            id="worktree-name"
+            name="worktree-name"
+            maxlength="80"
+            autocomplete="off"
+            placeholder="Exemple : corriger le panier"
+            data-i18n-placeholder="worktrees.nom_exemple"
+          />
+        </div>
+        <div class="wt-section">
+          <h3 data-i18n="worktrees.worktrees_existants">Worktrees conservés</h3>
+          <ul id="worktree-list" class="wt-files"></ul>
+          <p id="worktree-list-empty" class="wt-hint" data-i18n="worktrees.aucun_worktree" hidden>
+            Aucun worktree conservé pour ce projet.
+          </p>
+        </div>
+        <div id="worktree-error" class="form-error" role="alert" hidden></div>
+        <div class="modal-actions">
+          <button class="secondary-button" type="button" data-close-dialog data-i18n="ui.annuler">
+            Annuler
+          </button>
+          <button id="worktree-submit" class="primary-button" type="submit">
+            <span data-icon="check"></span><span data-i18n="worktrees.creer">Créer</span>
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="worktree-task-dialog" class="modal" aria-labelledby="worktree-task-title">
+      <div class="wt-sticky">
+        <div class="modal-heading">
+          <span class="modal-icon" data-icon="folder"></span
+          ><button
+            class="icon-button"
+            type="button"
+            data-close-dialog
+            aria-label="Fermer"
+            data-i18n-aria-label="ui.fermer"
+            data-icon="x"
+          ></button>
+        </div>
+        <h2 id="worktree-task-title">Worktree</h2>
+        <p id="wt-remote-note" class="wt-hint" data-i18n="worktrees.distant_consultation" hidden>
+          Consultation à distance, les actions sont désactivées.
+        </p>
+      </div>
+      <div class="wt-body">
+        <div class="wt-layout">
+          <div>
+            <dl class="wt-meta">
+              <dt data-i18n="worktrees.branche">Branche</dt>
+              <dd><code id="wt-meta-branch"></code></dd>
+              <dt data-i18n="worktrees.dossier">Dossier</dt>
+              <dd>
+                <code id="wt-meta-path"></code>
+                <button
+                  id="wt-copy-path"
+                  class="wt-button"
+                  type="button"
+                  data-i18n="worktrees.copier_chemin"
+                  data-i18n-aria-label="worktrees.copier_chemin"
+                >
+                  Copier le chemin du dossier
+                </button>
+              </dd>
+              <dt data-i18n="worktrees.etat">État</dt>
+              <dd id="wt-meta-state"></dd>
+              <dt data-i18n="worktrees.cible">Cible</dt>
+              <dd><code id="wt-meta-source"></code></dd>
+              <dt data-i18n="worktrees.base">Base</dt>
+              <dd><code id="wt-meta-base"></code></dd>
+            </dl>
+            <div class="wt-section">
+              <h3 data-i18n="worktrees.fichiers_modifies">Fichiers du diff</h3>
+              <ul id="wt-files" class="wt-files"></ul>
+              <p id="wt-files-empty" class="wt-hint" data-i18n="worktrees.aucun_changement">
+                Aucun changement pour le moment. Commitez dans le worktree pour les voir ici.
+              </p>
+            </div>
+          </div>
+          <div>
+            <div class="wt-section">
+              <h3 data-wt="payload-label" data-i18n="worktrees.charge_utile">Diff à merger</h3>
+              <p class="wt-hint" data-i18n="worktrees.charge_utile_note">
+                Diff des commits du worktree par rapport à la cible actuelle. Vérifiez de nouveau avant de
+                confirmer le merge.
+              </p>
+              <pre id="wt-diff" class="wt-diff" tabindex="0"></pre>
+              <p id="wt-diff-note" class="wt-hint" hidden></p>
+            </div>
+          </div>
+        </div>
+        <div id="wt-prepare-box" class="wt-section" hidden>
+          <h3 data-i18n="worktrees.preparer">Préparer le merge avec l’agent</h3>
+          <p class="wt-hint" data-i18n="worktrees.preparer_note">
+            L’agent du worktree commite les changements voulus, merge la branche cible dans le worktree si
+            besoin, résout les conflits et lance les vérifications. Le dossier d’origine n’est jamais modifié,
+            aucun push.
+          </p>
+          <label class="wt-check"
+            ><input id="wt-prepare-confirm" type="checkbox" /><span data-i18n="worktrees.preparer_confirm"
+              >Je demande explicitement à l’agent du worktree de préparer le merge.</span
+            ></label
+          >
+          <div class="modal-actions">
+            <button
+              id="wt-prepare-open"
+              class="wt-button"
+              type="button"
+              data-i18n="worktrees.ouvrir_conversation_tache"
+              hidden
+            >
+              Ouvrir la conversation du worktree
+            </button>
+            <button
+              id="wt-prepare-button"
+              class="wt-button primary"
+              type="button"
+              data-i18n="worktrees.preparer"
+            >
+              Préparer le merge avec l’agent
+            </button>
+          </div>
+        </div>
+        <details id="wt-integrate-box" class="wt-section wt-details">
+          <summary data-i18n="worktrees.integrer">Merge fast-forward</summary>
+          <p class="wt-hint" data-i18n="worktrees.integrer_note">
+            Le merge exige une cible propre et un fast-forward. Aucune résolution de conflit, aucun push,
+            aucun commit automatique.
+          </p>
+          <p class="wt-hint" data-i18n="worktrees.commits_requis_note">
+            Seuls les commits du worktree peuvent être mergés. Les changements non commités bloquent le merge.
+          </p>
+          <label class="wt-check"
+            ><input id="wt-integrate-confirm" type="checkbox" /><span data-i18n="worktrees.integrer_confirm"
+              >Je confirme le merge fast-forward des commits du worktree, sans conflit.</span
+            ></label
+          >
+          <div class="modal-actions">
+            <button
+              id="wt-integrate-button"
+              class="primary-button"
+              type="button"
+              data-i18n="worktrees.integrer"
+            >
+              Merge fast-forward
+            </button>
+          </div>
+        </details>
+        <details id="wt-remove-box" class="wt-section wt-details">
+          <summary data-i18n="worktrees.supprimer_tache">Supprimer le worktree</summary>
+          <p class="wt-hint" data-i18n="worktrees.supprimer_sale_note">
+            Le worktree contient des changements non commités ou non mergés. Cochez la case d’abandon pour les
+            écarter explicitement.
+          </p>
+          <label class="wt-check"
+            ><input id="wt-remove-confirm" type="checkbox" /><span data-i18n="worktrees.supprimer_confirm"
+              >Je confirme la suppression du dossier worktree. La branche et l’historique Git sont
+              conservés.</span
+            ></label
+          >
+          <label id="wt-discard-row" class="wt-check" hidden
+            ><input id="wt-discard-changes" type="checkbox" /><span data-i18n="worktrees.ecarter_modifs"
+              >Abandonner explicitement les modifications restantes</span
+            ></label
+          >
+          <div class="modal-actions">
+            <button
+              id="wt-remove-button"
+              class="wt-button danger"
+              type="button"
+              data-i18n="worktrees.supprimer_tache"
+            >
+              Supprimer le worktree
+            </button>
+          </div>
+        </details>
+        <div id="worktree-task-error" class="form-error" role="alert" hidden></div>
+        <p id="worktree-task-status" class="wt-status" role="status"></p>
+        <div class="modal-actions">
+          <button id="wt-refresh-button" class="wt-button" type="button" data-i18n="worktrees.actualiser">
+            Actualiser
+          </button>
+        </div>
+      </div>
+    </dialog>
+    <div id="toasts" class="toasts" popover="manual" aria-live="polite" aria-atomic="false"></div>
+    <script type="module" src="/public/app.js"></script>
+    <script type="module" src="/public/pwa.js"></script>
+    <dialog id="passkey-dialog" class="modal" aria-labelledby="passkey-title">
+      <form id="passkey-form" class="passkey-form">
+        <h2 id="passkey-title"></h2>
+        <p id="passkey-note"></p>
+        <fieldset id="passkey-fields">
+          <label for="passkey-name" data-i18n="passkeys.name"></label
+          ><input id="passkey-name" maxlength="80" required autocomplete="off" /><label
+            for="passkey-code"
+            data-i18n="login.code"
+          ></label
+          ><input
+            id="passkey-code"
+            type="password"
+            inputmode="numeric"
+            pattern="[0-9]{8}"
+            maxlength="8"
+            required
+            autocomplete="one-time-code"
+          />
+        </fieldset>
+        <p id="passkey-error" role="alert" class="form-error"></p>
+        <div class="passkey-actions">
+          <button
+            id="passkey-cancel"
+            type="button"
+            class="secondary-button"
+            data-i18n="passkeys.cancel"
+          ></button
+          ><button id="passkey-submit" class="primary-button" type="submit"></button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
