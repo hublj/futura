@@ -62,9 +62,24 @@ if (process.platform === 'win32') {
     await rm(probe, { force: true });
   }
 }
-const nodeLicense = await fetch(`https://raw.githubusercontent.com/nodejs/node/${process.version}/LICENSE`);
-if (!nodeLicense.ok) throw new Error('Cannot fetch the license for the bundled Node version');
-await writeFile(join(output, 'NODE-LICENSE'), await nodeLicense.text());
+// Some networks cannot resolve raw.githubusercontent.com; fall back to
+// mirrors that serve the same nodejs/node LICENSE file for this version.
+let nodeLicenseText = '';
+for (const licenseUrl of [
+  `https://raw.githubusercontent.com/nodejs/node/${process.version}/LICENSE`,
+  `https://cdn.jsdelivr.net/gh/nodejs/node@${process.version}/LICENSE`,
+  `https://gh-proxy.com/https://raw.githubusercontent.com/nodejs/node/${process.version}/LICENSE`,
+]) {
+  try {
+    const nodeLicense = await fetch(licenseUrl);
+    if (nodeLicense.ok) {
+      nodeLicenseText = await nodeLicense.text();
+      break;
+    }
+  } catch {}
+}
+if (!nodeLicenseText) throw new Error('Cannot fetch the license for the bundled Node version');
+await writeFile(join(output, 'NODE-LICENSE'), nodeLicenseText);
 const hash = createHash('sha256');
 async function fingerprint(folder) {
   for (const entry of (await readdir(folder, { withFileTypes: true })).sort((a, b) =>
