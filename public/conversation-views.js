@@ -824,7 +824,44 @@ export function createConversationViews(deps) {
     const browserLabel = cvNode('span'); bindText(browserLabel, () => tr('browser.label'));
     bindAttribute(allowBrowser, 'title', () => tr('browser.allow'));
     allowBrowser.append(browserInput, browserLabel);
-    permissions.append(allowQ, allowSM, allowCU, allowBrowser);
+    const evolutionSeparator = cvNode('span', 'control-separator');
+    evolutionSeparator.setAttribute('aria-hidden', 'true');
+    const evolutionSelect = cvNode('select', 'composer-evolution-select', 'evolution-mode');
+    bindAttribute(evolutionSelect, 'title', () => tr('evolution.composerTitle'));
+    bindAttribute(evolutionSelect, 'aria-label', () => tr('evolution.composerTitle'));
+    for (const [value, key] of [
+      ['normal', 'evolution.shortNormal'],
+      ['standard', 'evolution.shortStandard'],
+      ['aggressive', 'evolution.shortAggressive'],
+    ]) {
+      const option = document.createElement('option');
+      option.value = value;
+      bindText(option, () => tr(key));
+      evolutionSelect.append(option);
+    }
+    evolutionSelect.disabled = true;
+    const subagentPromptSelect = cvNode('select', 'composer-evolution-select', 'subagent-prompt-mode');
+    bindAttribute(subagentPromptSelect, 'title', () => tr('subagentPrompt.composerTitle'));
+    bindAttribute(subagentPromptSelect, 'aria-label', () => tr('subagentPrompt.composerTitle'));
+    for (const [value, key] of [
+      ['full', 'subagentPrompt.shortFull'],
+      ['compact', 'subagentPrompt.shortCompact'],
+    ]) {
+      const option = document.createElement('option');
+      option.value = value;
+      bindText(option, () => tr(key));
+      subagentPromptSelect.append(option);
+    }
+    subagentPromptSelect.disabled = true;
+    permissions.append(
+      allowQ,
+      allowSM,
+      allowCU,
+      allowBrowser,
+      evolutionSeparator,
+      evolutionSelect,
+      subagentPromptSelect,
+    );
     modelControls.append(
       modelIcon,
       modelBtn,
@@ -874,6 +911,8 @@ export function createConversationViews(deps) {
       allowSM: allowSMInput,
       allowCU: allowCUInput,
       allowBrowser: browserInput,
+      evolutionMode: evolutionSelect,
+      subagentPromptMode: subagentPromptSelect,
       send,
       stop,
       footnote,

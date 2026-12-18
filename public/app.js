@@ -887,31 +887,78 @@ function normalizeEvolutionMode(value) {
 function normalizeSubagentPromptMode(value) {
   return value === 'compact' ? 'compact' : 'full';
 }
-let evolutionComposerBusy = false,
-  subagentComposerBusy = false;
-// Keeps the quick selects in the composer and the preferences dialog in sync
+let evolutionPrefBusy = false,
+  subagentPrefBusy = false;
+// Every live composer select for a studio-wide evolution preference: the
+// classic host toolbar plus one per docked conversation pane.
+function composerEvolutionControls(field) {
+  const list = [];
+  const add = (control) => {
+    if (control && !list.includes(control)) list.push(control);
+  };
+  add(field === 'evolutionMode' ? $('composer-evolution-mode') : $('composer-subagent-prompt-mode'));
+  if (convViews)
+    for (const view of convViews.views.values()) add(view.composerNodes?.[field] || null);
+  return list;
+}
+// Keeps the quick selects in every composer and the preferences dialog in sync
 // with the confirmed studio preferences (never overwrites an in-flight save).
 function syncEvolutionControls(preferences) {
   const evolution = normalizeEvolutionMode(preferences?.evolutionMode);
   const subagent = normalizeSubagentPromptMode(preferences?.subagentPromptMode);
-  if (!evolutionComposerBusy) {
-    const quick = $('composer-evolution-mode');
-    if (quick) {
-      quick.value = evolution;
-      quick.disabled = !!state.readOnly;
-    }
+  for (const control of composerEvolutionControls('evolutionMode')) {
+    if (!evolutionPrefBusy) control.value = evolution;
+    control.disabled = !!state.readOnly;
+  }
+  for (const control of composerEvolutionControls('subagentPromptMode')) {
+    if (!subagentPrefBusy) control.value = subagent;
+    control.disabled = !!state.readOnly;
+  }
+  if (!evolutionPrefBusy) {
     const inSettings = $('evolution-mode');
     if (inSettings) inSettings.value = evolution;
   }
-  if (!subagentComposerBusy) {
-    const quick = $('composer-subagent-prompt-mode');
-    if (quick) {
-      quick.value = subagent;
-      quick.disabled = !!state.readOnly;
-    }
+  if (!subagentPrefBusy) {
     const inSettings = $('subagent-prompt-mode');
     if (inSettings) inSettings.value = subagent;
   }
+}
+// Wires a composer select (host or docked pane) to the shared preference.
+function bindEvolutionSelect(control, field) {
+  if (!control) return;
+  const isEvolution = field === 'evolutionMode';
+  const normalize = isEvolution ? normalizeEvolutionMode : normalizeSubagentPromptMode;
+  control.value = normalize(state.studioPreferences?.[field]);
+  control.disabled = !!state.readOnly;
+  control.onchange = async () => {
+    if ((isEvolution ? evolutionPrefBusy : subagentPrefBusy) || state.readOnly) return;
+    const value = normalize(control.value);
+    const previous = normalize(state.studioPreferences?.[field]);
+    control.value = value;
+    if (value === previous) return;
+    if (isEvolution) evolutionPrefBusy = true;
+    else subagentPrefBusy = true;
+    control.disabled = true;
+    try {
+      const result = await api('/api/studio-preferences', {
+        method: 'PATCH',
+        body: { [field]: value },
+      });
+      // Release the busy flag first so the sync fans the confirmed value out
+      // to every other composer select and the preferences dialog.
+      if (isEvolution) evolutionPrefBusy = false;
+      else subagentPrefBusy = false;
+      applyStudioPreferences(result);
+      control.value = normalize(result?.[field]);
+    } catch {
+      control.value = previous;
+      toast(() => tr('interactionSettings.saveError'), true);
+    } finally {
+      if (isEvolution) evolutionPrefBusy = false;
+      else subagentPrefBusy = false;
+      control.disabled = !!state.readOnly;
+    }
+  };
 }
 function applyStudioPreferences(preferences) {
   if (!preferences || (preferences.revision || 0) < (state.studioPreferences?.revision || 0)) return;
@@ -3567,6 +3614,8 @@ function ensureViewUnits(view) {
   nodes.allowSM.addEventListener('change', () => {
     void saveGenerationSettings({ sharedMemories: nodes.allowSM.checked }, view);
   });
+  bindEvolutionSelect(nodes.evolutionMode, 'evolutionMode');
+  bindEvolutionSelect(nodes.subagentPromptMode, 'subagentPromptMode');
   // Computer Use engine stays sibling-owned: the pane checkbox delegates to
   // the host checkbox flow (focus-first makes it the acting view).
   nodes.allowCU.addEventListener('change', () => {
@@ -3663,6 +3712,8 @@ function hostComposerNodes() {
     allowSM: pick('allow-shared-memories'),
     allowCU: pick('allow-computer-use'),
     allowBrowser: pick('allow-browser'),
+    evolutionMode: pick('composer-evolution-mode'),
+    subagentPromptMode: pick('composer-subagent-prompt-mode'),
     send: pick('send-button'),
     stop: pick('stop-button'),
     runStatus: pick('run-status'),
@@ -7688,54 +7739,8 @@ $('allow-shared-memories').onchange = () =>
     { sharedMemories: $('allow-shared-memories').checked },
     hostComposerView(),
   );
-$('composer-evolution-mode').onchange = async (event) => {
-  const control = event.target;
-  if (evolutionComposerBusy || state.readOnly) return;
-  const value = normalizeEvolutionMode(control.value);
-  const previous = normalizeEvolutionMode(state.studioPreferences?.evolutionMode);
-  control.value = value;
-  if (value === previous) return;
-  evolutionComposerBusy = true;
-  control.disabled = true;
-  try {
-    const result = await api('/api/studio-preferences', {
-      method: 'PATCH',
-      body: { evolutionMode: value },
-    });
-    applyStudioPreferences(result);
-    control.value = normalizeEvolutionMode(result?.evolutionMode);
-  } catch {
-    control.value = previous;
-    toast(() => tr('interactionSettings.saveError'), true);
-  } finally {
-    evolutionComposerBusy = false;
-    control.disabled = !!state.readOnly;
-  }
-};
-$('composer-subagent-prompt-mode').onchange = async (event) => {
-  const control = event.target;
-  if (subagentComposerBusy || state.readOnly) return;
-  const value = normalizeSubagentPromptMode(control.value);
-  const previous = normalizeSubagentPromptMode(state.studioPreferences?.subagentPromptMode);
-  control.value = value;
-  if (value === previous) return;
-  subagentComposerBusy = true;
-  control.disabled = true;
-  try {
-    const result = await api('/api/studio-preferences', {
-      method: 'PATCH',
-      body: { subagentPromptMode: value },
-    });
-    applyStudioPreferences(result);
-    control.value = normalizeSubagentPromptMode(result?.subagentPromptMode);
-  } catch {
-    control.value = previous;
-    toast(() => tr('interactionSettings.saveError'), true);
-  } finally {
-    subagentComposerBusy = false;
-    control.disabled = !!state.readOnly;
-  }
-};
+bindEvolutionSelect($('composer-evolution-mode'), 'evolutionMode');
+bindEvolutionSelect($('composer-subagent-prompt-mode'), 'subagentPromptMode');
 questionsUI = makeQuestions(convViews.byId(PRIMARY_VIEW_ID), $('interactive-questions'));
 $('enter-to-send').onchange = (e) => {
   savePreferences({ enterToSend: e.target.checked });
