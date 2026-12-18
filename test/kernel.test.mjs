@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile, execFileSync } from 'node:child_process';
-import { mkdtemp, mkdir, writeFile, readFile, appendFile, rm, readdir } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, readFile, appendFile, rm, readdir, utimes } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve, delimiter } from 'node:path';
@@ -173,6 +173,19 @@ test('local dependency closure resolves siblings and cycles in one transaction r
   await mkdir(duplicate.packagePath);
   await writeFile(join(duplicate.packagePath, 'pyproject.toml'), '[project]\nname="helper_package"');
   await assert.rejects(resolveSkillPackages([helper, duplicate]), /même nom/);
+});
+
+test('stale kernel setup lock with a reused live PID is reaped instead of blocking', async (t) => {
+  const f = await fixture(t);
+  const lock = join(f.root, '.local', 'kernel-setup.lock');
+  await mkdir(dirname(lock), { recursive: true });
+  await writeFile(lock, JSON.stringify({ pid: process.pid }));
+  const old = new Date(Date.now() - 120000);
+  await utimes(lock, old, old);
+  const started = Date.now();
+  assert.ok(await f.prepare());
+  assert.ok(Date.now() - started < 5000);
+  assert.equal(existsSync(lock), false);
 });
 
 test('failed installation never publishes readiness and a later attempt succeeds', async (t) => {
