@@ -3489,9 +3489,19 @@ function imageContextFor(view) {
       ?.input,
   };
 }
+// Classic/mobile share one host composer for whichever view is focused. The
+// primary-slot live controller drives that host editor, so it must resolve the
+// currently focused view instead of the primary view captured at startup.
+function hostLiveView(view) {
+  if (view?.id === PRIMARY_VIEW_ID && !dockingUI?.active) {
+    const focused = convViews?.focused?.();
+    if (focused) return focused;
+  }
+  return convViews?.byId?.(view?.id) || view;
+}
 function liveContextFor(view) {
   // 视图对象在会话重建后可能被替换，始终以当前注册的视图为准，避免运行状态陈旧。
-  const current = convViews?.byId?.(view.id) || view;
+  const current = hostLiveView(view);
   const run = runForView(current);
   return {
     draftKey: convViews.draftKeyFor(current),
@@ -3555,12 +3565,13 @@ function makeLiveMessages(view, images, text, roots) {
     imageComposer: images,
     getContext: () => liveContextFor(view),
     getPreferenceMode: () => state.studioPreferences?.liveMessageMode || 'steer',
-    onAccepted: ({ key, text: sent }) => convViews.acceptDraftFor(view, key, sent),
+    onAccepted: ({ key, text: sent }) => convViews.acceptDraftFor(hostLiveView(view), key, sent),
     onSent: (_, { context }) => {
-      projectNavigation.sent(view.projectCwd, context.sessionId, context.runId);
+      const current = hostLiveView(view);
+      projectNavigation.sent(current.projectCwd || context.cwd, context.sessionId, context.runId);
       renderProjects();
-      if (convViews?.isFocused(view.id)) saveDraft();
-      resizeComposer(roots?.composer || $('composer'), view);
+      if (convViews?.isFocused(current.id)) saveDraft();
+      resizeComposer(roots?.composer || $('composer'), current);
     },
     onError: onComposerError,
     ...(roots ? { roots } : {}),
