@@ -2,7 +2,14 @@
   <img src="assets/prime-agent.svg" width="64" alt="Prime Agent Studio logo">
 </p>
 
-<h1 align="center">Prime Agent Studio</h1>
+<h1 align="center">未来 Futura</h1>
+
+<p align="center">
+  <strong>未来已来。</strong><br>
+  <a href="https://github.com/zerr0o/prime-agent-studio">zerr0o/prime-agent-studio</a> 的中文定制分支（fork），面向 <a href="https://github.com/PrimeIntellect-ai/prime-agent">Prime Agent</a> 的 Windows 桌面与浏览器工作台。
+</p>
+
+> **关于本分支**：本项目 fork 自 [zerr0o/prime-agent-studio](https://github.com/zerr0o/prime-agent-studio)（MIT 许可，原版权归 zerr0o 所有）。在保留上游代码的基础上，本分支做了中文全量汉化、自定义提供商（拉取模型列表 / 删除提供商）、关闭自动更新，并新增自进化模式管控（普通 / 标准 / 激进）与子代理提示词模式（完整 / 精简）。内核仍锁定为 Prime Agent 0.9.8，升级方式与上游一致。
 
 <p align="center">
   <strong>Your projects. Your agents. One workspace.</strong><br>

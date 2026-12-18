@@ -29,6 +29,10 @@ export function transformSubagentSession(source, { required = false } = {}) {
     'const executionPolicy = firstTurn.payload.executionPolicy;',
     'const executionPolicy = firstTurn.payload.executionPolicy;\nthis._baseSystemPrompt = this._rebuildSystemPrompt(this.getActiveToolNames());',
   );
+  replaceOnce(
+    'return buildSystemPrompt(this._baseSystemPromptOptions);',
+    "return (this._rlmDepth > 0 && studioSubagentPromptMode() === 'compact') ? studioCompactChildPrompt(this._cwd, this._rlmParentAgent) : buildSystemPrompt(this._baseSystemPromptOptions);",
+  );
   const runNames = [...source.matchAll(/sessionName: child\?\.sessionName \?\? run\d*\.sessionName,/g)];
   const childModels = [
     ...source.matchAll(
@@ -42,7 +46,7 @@ export function transformSubagentSession(source, { required = false } = {}) {
   const helper = new URL('./subagent-policy.mjs', import.meta.url).href;
   return {
     changed: true,
-    source: `import { stageSpawnPolicy as studioStageSpawnPolicy, commitSpawnPolicy as studioCommitSpawnPolicy, subagentInstruction as studioSubagentInstruction } from ${JSON.stringify(helper)};\n${source}`,
+    source: `import { stageSpawnPolicy as studioStageSpawnPolicy, commitSpawnPolicy as studioCommitSpawnPolicy, subagentInstruction as studioSubagentInstruction, studioSubagentPromptMode, studioCompactChildPrompt } from ${JSON.stringify(helper)};\n${source}`,
   };
 }
 export async function load(url, context, nextLoad) {

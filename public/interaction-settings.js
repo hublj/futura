@@ -54,7 +54,14 @@ export function createInteractionSettings({
     notificationsBusy = false,
     sessionCreationBusy = false,
     confirmedSessionCreation = 'allow',
+    evolutionBusy = false,
+    confirmedEvolutionMode = 'normal',
+    subagentPromptBusy = false,
+    confirmedSubagentPromptMode = 'full',
     preferences;
+  const normalizeEvolutionMode = (value) =>
+    ['normal', 'standard', 'aggressive'].includes(value) ? value : 'normal';
+  const normalizeSubagentPromptMode = (value) => (value === 'compact' ? 'compact' : 'full');
   const error = (id, failed) => {
     $(id).hidden = !failed;
     bindText($(id), () => (failed ? t('interactionSettings.saveError') : ''));
@@ -82,6 +89,32 @@ export function createInteractionSettings({
     const control = sessionCreationControl();
     if (control) control.value = confirmedSessionCreation;
   }
+  const evolutionControl = () => {
+    try {
+      return $('evolution-mode');
+    } catch {
+      return null;
+    }
+  };
+  const subagentPromptControl = () => {
+    try {
+      return $('subagent-prompt-mode');
+    } catch {
+      return null;
+    }
+  };
+  function applyEvolutionMode(value) {
+    if (evolutionBusy) return;
+    confirmedEvolutionMode = normalizeEvolutionMode(value);
+    const control = evolutionControl();
+    if (control) control.value = confirmedEvolutionMode;
+  }
+  function applySubagentPromptMode(value) {
+    if (subagentPromptBusy) return;
+    confirmedSubagentPromptMode = normalizeSubagentPromptMode(value);
+    const control = subagentPromptControl();
+    if (control) control.value = confirmedSubagentPromptMode;
+  }
   async function refreshDefault() {
     if (defaultBusy) return;
     defaultBusy = true;
@@ -105,9 +138,13 @@ export function createInteractionSettings({
         $('default-allow-questions').checked = result.allowQuestionsByDefault;
         publishAllowQuestions(result.allowQuestionsByDefault, incomingRev);
         applyAgentSessionCreation(result.agentSessionCreation);
+        applyEvolutionMode(result.evolutionMode);
+        applySubagentPromptMode(result.subagentPromptMode);
         onStudioPreferences(result);
         error('default-questions-error', false);
         error('agent-session-creation-error', false);
+        error('evolution-mode-error', false);
+        error('subagent-prompt-mode-error', false);
       }
     } catch {
       error('default-questions-error', true);
@@ -116,6 +153,10 @@ export function createInteractionSettings({
       $('default-allow-questions').disabled = getContext().readOnly;
       const control = sessionCreationControl();
       if (control && !sessionCreationBusy) control.disabled = getContext().readOnly;
+      const evolution = evolutionControl();
+      if (evolution && !evolutionBusy) evolution.disabled = getContext().readOnly;
+      const subagentPrompt = subagentPromptControl();
+      if (subagentPrompt && !subagentPromptBusy) subagentPrompt.disabled = getContext().readOnly;
     }
   }
   $('default-allow-questions').onchange = async () => {
@@ -181,6 +222,68 @@ export function createInteractionSettings({
         error('agent-session-creation-error', true);
       } finally {
         sessionCreationBusy = false;
+        control.disabled = getContext().readOnly;
+      }
+    };
+  }
+  const evolutionNode = evolutionControl();
+  if (evolutionNode) {
+    evolutionNode.value = confirmedEvolutionMode;
+    evolutionNode.onchange = async () => {
+      const control = evolutionControl();
+      if (!control || evolutionBusy || getContext().readOnly) return;
+      const value = normalizeEvolutionMode(control.value),
+        previous = confirmedEvolutionMode;
+      control.value = value;
+      if (value === previous) return;
+      evolutionBusy = true;
+      control.disabled = true;
+      try {
+        const result = await api('/api/studio-preferences', {
+          method: 'PATCH',
+          body: { evolutionMode: value },
+        });
+        confirmedEvolutionMode = normalizeEvolutionMode(result?.evolutionMode);
+        control.value = confirmedEvolutionMode;
+        publishAllowQuestions(result?.allowQuestionsByDefault, revisionNumber(result?.revision));
+        onStudioPreferences(result);
+        error('evolution-mode-error', false);
+      } catch {
+        control.value = previous;
+        error('evolution-mode-error', true);
+      } finally {
+        evolutionBusy = false;
+        control.disabled = getContext().readOnly;
+      }
+    };
+  }
+  const subagentPromptNode = subagentPromptControl();
+  if (subagentPromptNode) {
+    subagentPromptNode.value = confirmedSubagentPromptMode;
+    subagentPromptNode.onchange = async () => {
+      const control = subagentPromptControl();
+      if (!control || subagentPromptBusy || getContext().readOnly) return;
+      const value = normalizeSubagentPromptMode(control.value),
+        previous = confirmedSubagentPromptMode;
+      control.value = value;
+      if (value === previous) return;
+      subagentPromptBusy = true;
+      control.disabled = true;
+      try {
+        const result = await api('/api/studio-preferences', {
+          method: 'PATCH',
+          body: { subagentPromptMode: value },
+        });
+        confirmedSubagentPromptMode = normalizeSubagentPromptMode(result?.subagentPromptMode);
+        control.value = confirmedSubagentPromptMode;
+        publishAllowQuestions(result?.allowQuestionsByDefault, revisionNumber(result?.revision));
+        onStudioPreferences(result);
+        error('subagent-prompt-mode-error', false);
+      } catch {
+        control.value = previous;
+        error('subagent-prompt-mode-error', true);
+      } finally {
+        subagentPromptBusy = false;
         control.disabled = getContext().readOnly;
       }
     };

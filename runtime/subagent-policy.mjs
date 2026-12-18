@@ -1,5 +1,16 @@
 import { lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
+import { compactChildPrompt, readEvolutionConfig } from './evolution-config.mjs';
+
+// Compact child prompt mode: 'full' (default, same template as the main
+// session) or 'compact' (minimal child prompt, read from Studio's evolution
+// config file on every rebuild).
+export function studioSubagentPromptMode() {
+  return readEvolutionConfig().subagentPromptMode;
+}
+export function studioCompactChildPrompt(cwd, parentAgent) {
+  return compactChildPrompt(cwd, parentAgent);
+}
 
 export const THINKING_LEVELS = ['off', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'];
 export const projectKey = (cwd) => (process.platform === 'win32' ? resolve(cwd).toLowerCase() : resolve(cwd));

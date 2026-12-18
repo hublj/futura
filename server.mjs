@@ -4,7 +4,7 @@ import { createVotes } from './lib/votes.mjs';
 import { createMetrics, metricsProjectId } from './lib/metrics.mjs';
 import { createServer } from 'node:http';
 import { isModelAvailabilityError } from './lib/model-availability.mjs';
-import { readFile, stat, mkdir } from 'node:fs/promises';
+import { readFile, stat, mkdir, writeFile, rename } from 'node:fs/promises';
 import { lstatSync } from 'node:fs';
 import { dirname, join, resolve, extname, sep } from 'node:path';
 import { homedir } from 'node:os';
@@ -357,6 +357,8 @@ export function createApp(options = {}) {
       allowQuestionsByDefault: true,
       askBeforeNewDomain: false,
       agentSessionCreation: 'allow',
+      evolutionMode: 'normal',
+      subagentPromptMode: 'full',
       computerBackend: 'native',
       computerModel: '',
       computerThinking: '',
@@ -499,6 +501,7 @@ export function createApp(options = {}) {
       kernelRoot: process.env.PRIME_AGENT_GUI_KERNEL_ROOT,
       subagentPolicyFile: subagentDefaults.file,
       metricsDir: metrics.rawDir,
+      evolutionConfigFile: join(dataDir, 'evolution-mode.json'),
       knowledge: { dataDir },
       roadmap: { config: roadmapBridge.config },
       computer: { config: computerBridge.config },
@@ -817,6 +820,30 @@ export function createApp(options = {}) {
   // Global Computer Use preferences: native-only engine, one global setting.
   // Only 'native' is accepted; any other backend fails with 400 and never
   // enables desktop control. Persisted 'cua' values load as native.
+  const evolutionConfigFile = join(dataDir, 'evolution-mode.json');
+  let evolutionConfigWrite = Promise.resolve();
+  // Writes the file read by the runtime extension and the subagent loader hook,
+  // then syncs the engine's autoRefine block to the selected mode.
+  async function applyEvolutionPreferences(prefs) {
+    const evolutionMode = ['standard', 'aggressive'].includes(prefs?.evolutionMode)
+      ? prefs.evolutionMode
+      : 'normal';
+    const subagentPromptMode = prefs?.subagentPromptMode === 'compact' ? 'compact' : 'full';
+    const payload = JSON.stringify({ evolutionMode, subagentPromptMode }, null, 2) + '\n';
+    const job = evolutionConfigWrite
+      .catch(() => {})
+      .then(async () => {
+        await mkdir(dataDir, { recursive: true });
+        const temp = evolutionConfigFile + '.tmp';
+        await writeFile(temp, payload, 'utf8');
+        await rename(temp, evolutionConfigFile);
+      });
+    evolutionConfigWrite = job;
+    await job;
+    await engineSettings
+      .setAutoRefine(evolutionMode)
+      .catch((error) => console.warn(`Auto-refine setting: ${error.message}`));
+  }
   // The stored model must exist, be available and read images when metadata says so.
   async function setStudioPreferencesGuarded(body) {
     if (!body || typeof body !== 'object' || Array.isArray(body))
@@ -897,6 +924,10 @@ export function createApp(options = {}) {
     const saved = await store.setStudioPreferences(body);
     if (saved.agentSessionCreation !== 'ask') sessionGate.revoke();
     if (Object.hasOwn(body, 'askBeforeNewDomain')) await browser.manager.setAskBeforeNewDomain(saved.askBeforeNewDomain);
+    if (Object.hasOwn(body, 'evolutionMode') || Object.hasOwn(body, 'subagentPromptMode'))
+      await applyEvolutionPreferences(saved).catch((error) =>
+        console.warn(`Evolution preferences: ${error.message}`),
+      );
     return saved;
   }
   function activeRuns() {
@@ -2678,6 +2709,7 @@ export function createApp(options = {}) {
     conversationSync,
     runs,
     pushService,
+    applyEvolutionPreferences,
     close,
   };
 }
@@ -2711,6 +2743,11 @@ if (isDirectInvocation(import.meta.url)) {
     process.exitCode = 1;
   });
   await app.engineSettings.migrate().catch((error) => console.warn(`Legacy settings cleanup: ${error.message}`));
+  try {
+    await app.applyEvolutionPreferences(await app.store.getStudioPreferences());
+  } catch (error) {
+    console.warn(`Evolution preferences: ${error.message}`);
+  }
   // B2: replay-or-rollback pending .pastudio imports before accepting traffic.
   await app.projectArchives.recoverPending().catch(() => {});
   app.server.listen(port, '127.0.0.1', () => {
