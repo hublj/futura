@@ -630,6 +630,30 @@
                       ><span class="toggle-short" data-i18n="computer.label">Computer Use</span>
                     </label>
                     <label class="questions-toggle" data-i18n-title="browser.allow"><input type="checkbox" id="allow-browser" /><span data-i18n="browser.label">Navigateur</span></label>
+                    <span class="control-separator"></span>
+                    <select
+                      id="composer-evolution-mode"
+                      class="composer-evolution-select"
+                      data-i18n-title="evolution.composerTitle"
+                      title="Mode d’auto-évolution"
+                      data-i18n-aria-label="evolution.composerTitle"
+                      disabled
+                    >
+                      <option value="normal" data-i18n="evolution.shortNormal">Normal</option>
+                      <option value="standard" data-i18n="evolution.shortStandard">Standard</option>
+                      <option value="aggressive" data-i18n="evolution.shortAggressive">Agressif</option>
+                    </select>
+                    <select
+                      id="composer-subagent-prompt-mode"
+                      class="composer-evolution-select"
+                      data-i18n-title="subagentPrompt.composerTitle"
+                      title="Prompt des sous-agents"
+                      data-i18n-aria-label="subagentPrompt.composerTitle"
+                      disabled
+                    >
+                      <option value="full" data-i18n="subagentPrompt.shortFull">Full</option>
+                      <option value="compact" data-i18n="subagentPrompt.shortCompact">Compact</option>
+                    </select>
                     </span>
                   </div>
                   <button

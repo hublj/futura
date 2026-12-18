@@ -880,10 +880,44 @@ function focusedNewGen() {
 }
 const generationConfirmed = new Map();
 let selectedGeneration = {};
+const EVOLUTION_MODES = ['normal', 'standard', 'aggressive'];
+function normalizeEvolutionMode(value) {
+  return EVOLUTION_MODES.includes(value) ? value : 'normal';
+}
+function normalizeSubagentPromptMode(value) {
+  return value === 'compact' ? 'compact' : 'full';
+}
+let evolutionComposerBusy = false,
+  subagentComposerBusy = false;
+// Keeps the quick selects in the composer and the preferences dialog in sync
+// with the confirmed studio preferences (never overwrites an in-flight save).
+function syncEvolutionControls(preferences) {
+  const evolution = normalizeEvolutionMode(preferences?.evolutionMode);
+  const subagent = normalizeSubagentPromptMode(preferences?.subagentPromptMode);
+  if (!evolutionComposerBusy) {
+    const quick = $('composer-evolution-mode');
+    if (quick) {
+      quick.value = evolution;
+      quick.disabled = !!state.readOnly;
+    }
+    const inSettings = $('evolution-mode');
+    if (inSettings) inSettings.value = evolution;
+  }
+  if (!subagentComposerBusy) {
+    const quick = $('composer-subagent-prompt-mode');
+    if (quick) {
+      quick.value = subagent;
+      quick.disabled = !!state.readOnly;
+    }
+    const inSettings = $('subagent-prompt-mode');
+    if (inSettings) inSettings.value = subagent;
+  }
+}
 function applyStudioPreferences(preferences) {
   if (!preferences || (preferences.revision || 0) < (state.studioPreferences?.revision || 0)) return;
   const changed = preferences.allowQuestionsByDefault !== state.studioPreferences?.allowQuestionsByDefault;
   state.studioPreferences = preferences;
+  syncEvolutionControls(preferences);
   if (changed) restoreGenerationSettings();
   refreshPresetCards();
 }
@@ -7654,6 +7688,54 @@ $('allow-shared-memories').onchange = () =>
     { sharedMemories: $('allow-shared-memories').checked },
     hostComposerView(),
   );
+$('composer-evolution-mode').onchange = async (event) => {
+  const control = event.target;
+  if (evolutionComposerBusy || state.readOnly) return;
+  const value = normalizeEvolutionMode(control.value);
+  const previous = normalizeEvolutionMode(state.studioPreferences?.evolutionMode);
+  control.value = value;
+  if (value === previous) return;
+  evolutionComposerBusy = true;
+  control.disabled = true;
+  try {
+    const result = await api('/api/studio-preferences', {
+      method: 'PATCH',
+      body: { evolutionMode: value },
+    });
+    applyStudioPreferences(result);
+    control.value = normalizeEvolutionMode(result?.evolutionMode);
+  } catch {
+    control.value = previous;
+    toast(() => tr('interactionSettings.saveError'), true);
+  } finally {
+    evolutionComposerBusy = false;
+    control.disabled = !!state.readOnly;
+  }
+};
+$('composer-subagent-prompt-mode').onchange = async (event) => {
+  const control = event.target;
+  if (subagentComposerBusy || state.readOnly) return;
+  const value = normalizeSubagentPromptMode(control.value);
+  const previous = normalizeSubagentPromptMode(state.studioPreferences?.subagentPromptMode);
+  control.value = value;
+  if (value === previous) return;
+  subagentComposerBusy = true;
+  control.disabled = true;
+  try {
+    const result = await api('/api/studio-preferences', {
+      method: 'PATCH',
+      body: { subagentPromptMode: value },
+    });
+    applyStudioPreferences(result);
+    control.value = normalizeSubagentPromptMode(result?.subagentPromptMode);
+  } catch {
+    control.value = previous;
+    toast(() => tr('interactionSettings.saveError'), true);
+  } finally {
+    subagentComposerBusy = false;
+    control.disabled = !!state.readOnly;
+  }
+};
 questionsUI = makeQuestions(convViews.byId(PRIMARY_VIEW_ID), $('interactive-questions'));
 $('enter-to-send').onchange = (e) => {
   savePreferences({ enterToSend: e.target.checked });

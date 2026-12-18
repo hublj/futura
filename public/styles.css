@@ -1456,6 +1456,9 @@ a.sidebar-settings {
 .model-controls #thinking-select {
   max-width: 128px;
 }
+.model-controls select.composer-evolution-select {
+  max-width: 92px;
+}
 .send-button {
   display: grid;
   place-items: center;
