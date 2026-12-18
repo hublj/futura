@@ -63,6 +63,8 @@ function queuedText(text) {
   }
 }
 
+const normalizeMode = (value) => (value === 'follow_up' ? 'follow_up' : 'steer');
+
 /** Native queues stay authoritative; accepted messages are never copied into the transcript here. */
 export function createLiveMessages({
   api,
@@ -72,6 +74,7 @@ export function createLiveMessages({
   onSent = () => {},
   onError = () => {},
   onChange = () => {},
+  getPreferenceMode = () => 'steer',
   // Per-pane instances pass roots { form, composer, send, stop } plus text
   // accessors for their own textarea. Defaults preserve the exact primary
   // behavior (document IDs + shared composer text + host image composer).
@@ -121,11 +124,6 @@ export function createLiveMessages({
     );
     button.addEventListener('click', () => {
       mode = value;
-      try {
-        sessionStorage.setItem('prime-studio-live-mode', mode);
-      } catch {
-        /* Optional local preference. */
-      }
       update();
     });
     modes.append(button);
@@ -197,7 +195,9 @@ export function createLiveMessages({
     snapshot = null,
     snapshotError = '',
     queueSignature = '',
-    mode = 'steer';
+    prefMode = normalizeMode(getPreferenceMode?.()),
+    lastPreferenceMode = prefMode,
+    mode = prefMode;
   let sending = false,
     locked = false,
     mutating = false,
@@ -209,11 +209,6 @@ export function createLiveMessages({
     retry = null;
   let wasOnline = false,
     draftRevision = 0;
-  try {
-    if (sessionStorage.getItem('prime-studio-live-mode') === 'follow_up') mode = 'follow_up';
-  } catch {
-    /* Optional local preference. */
-  }
   const context = () => getContext() || {};
   const keyOf = (value) =>
     value.sessionId && value.cwd ? `${value.sessionId}\n${value.cwd}\n${value.runId || 'idle'}` : '';
@@ -483,6 +478,11 @@ export function createLiveMessages({
   }
   function update() {
     if (destroyed) return;
+    const pref = normalizeMode(getPreferenceMode?.());
+    if (pref !== lastPreferenceMode) {
+      lastPreferenceMode = pref;
+      mode = pref;
+    }
     const current = context(),
       key = keyOf(current);
     if (key !== contextKey) {

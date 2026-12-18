@@ -73,6 +73,18 @@
           ><span class="brand-name">prime<span class="brand-sub">AGENT STUDIO</span></span
           ><span class="local-pill" data-i18n="ui.local">LOCAL</span></a
         >
+        <button
+          id="sidebar-collapse"
+          type="button"
+          class="icon-button small sidebar-collapse-button"
+          title="收起侧栏"
+          data-i18n-title="sidebar.collapse"
+          aria-label="收起侧栏"
+          data-i18n-aria-label="sidebar.collapse"
+          aria-controls="sidebar"
+          aria-expanded="true"
+          data-icon="chevron"
+        ></button>
         <div class="sidebar-top">
           <button id="new-project" class="new-session-button">
             <span data-icon="plus"></span><span data-i18n="projects.new_project">Nouveau projet</span></button
@@ -1882,6 +1894,46 @@
               </div>
             </div>
             <p id="hot-sessions-error" class="form-error" role="alert" hidden></p>
+            <div class="settings-row">
+              <div>
+                <label data-i18n="liveMessageMode.label">运行中发消息</label>
+                <p data-i18n="liveMessageMode.note">
+                  智能体工作时你在输入框里发的消息：引导 = 立刻插进当前这一轮调整方向；插入 = 等当前这一轮结束后再发。
+                </p>
+              </div>
+              <div
+                class="live-message-mode-control"
+                role="group"
+                aria-labelledby="live-message-mode-label"
+              >
+                <span id="live-message-mode-label" class="sr-only" data-i18n="liveMessageMode.label"
+                  >运行中发消息</span
+                >
+                <button
+                  type="button"
+                  id="live-message-mode-steer"
+                  class="live-message-mode-option"
+                  data-mode="steer"
+                  aria-pressed="true"
+                  disabled
+                  data-i18n="liveMessageMode.steer"
+                >
+                  引导
+                </button>
+                <button
+                  type="button"
+                  id="live-message-mode-follow-up"
+                  class="live-message-mode-option"
+                  data-mode="follow_up"
+                  aria-pressed="false"
+                  disabled
+                  data-i18n="liveMessageMode.followUp"
+                >
+                  插入
+                </button>
+              </div>
+            </div>
+            <p id="live-message-mode-error" class="form-error" role="alert" hidden></p>
             <p class="settings-footnote" data-i18n="settings.models_note"></p>
           </section>
           <section

@@ -1296,3 +1296,34 @@
     margin: 0 0 4px;
   }
 }
+
+/* 运行中发消息：引导 / 插入 二选一 */
+.live-message-mode-control {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 3px;
+  gap: 3px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-soft, transparent);
+}
+.live-message-mode-option {
+  min-width: 58px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.live-message-mode-option[aria-pressed='true'] {
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-weight: 600;
+}
+.live-message-mode-option:disabled {
+  cursor: default;
+  opacity: 0.55;
+}

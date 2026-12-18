@@ -60,7 +60,10 @@ export function createInteractionSettings({
     confirmedSubagentPromptMode = 'full',
     hotSessionsBusy = false,
     confirmedHotSessions = 5,
+    liveMessageModeBusy = false,
+    confirmedLiveMessageMode = 'steer',
     preferences;
+  const normalizeLiveMessageMode = (value) => (value === 'follow_up' ? 'follow_up' : 'steer');
   const normalizeEvolutionMode = (value) =>
     ['normal', 'standard', 'aggressive'].includes(value) ? value : 'normal';
   const normalizeSubagentPromptMode = (value) => (value === 'compact' ? 'compact' : 'full');
@@ -134,6 +137,22 @@ export function createInteractionSettings({
     confirmedHotSessions = normalizeHotSessions(value);
     renderHotSessions(confirmedHotSessions);
   }
+  const liveModeButtons = () => {
+    try {
+      return [$('live-message-mode-steer'), $('live-message-mode-follow-up')].filter(Boolean);
+    } catch {
+      return [];
+    }
+  };
+  function renderLiveMessageMode(value) {
+    for (const button of liveModeButtons())
+      button.setAttribute('aria-pressed', String(button.dataset.mode === value));
+  }
+  function applyLiveMessageMode(value) {
+    if (liveMessageModeBusy) return;
+    confirmedLiveMessageMode = normalizeLiveMessageMode(value);
+    renderLiveMessageMode(confirmedLiveMessageMode);
+  }
   function applyEvolutionMode(value) {
     if (evolutionBusy) return;
     confirmedEvolutionMode = normalizeEvolutionMode(value);
@@ -172,12 +191,14 @@ export function createInteractionSettings({
         applyEvolutionMode(result.evolutionMode);
         applySubagentPromptMode(result.subagentPromptMode);
         applyHotSessions(result.hotSessions);
+        applyLiveMessageMode(result.liveMessageMode);
         onStudioPreferences(result);
         error('default-questions-error', false);
         error('agent-session-creation-error', false);
         error('evolution-mode-error', false);
         error('subagent-prompt-mode-error', false);
         error('hot-sessions-error', false);
+        error('live-message-mode-error', false);
       }
     } catch {
       error('default-questions-error', true);
@@ -192,6 +213,8 @@ export function createInteractionSettings({
       if (subagentPrompt && !subagentPromptBusy) subagentPrompt.disabled = getContext().readOnly;
       const hotSessions = hotSessionsControl();
       if (hotSessions && !hotSessionsBusy) hotSessions.disabled = getContext().readOnly;
+      if (!liveMessageModeBusy)
+        for (const button of liveModeButtons()) button.disabled = getContext().readOnly;
     }
   }
   $('default-allow-questions').onchange = async () => {
@@ -356,6 +379,37 @@ export function createInteractionSettings({
       } finally {
         hotSessionsBusy = false;
         control.disabled = getContext().readOnly;
+      }
+    };
+  }
+  renderLiveMessageMode(confirmedLiveMessageMode);
+  for (const button of liveModeButtons()) {
+    button.onclick = async () => {
+      if (liveMessageModeBusy || getContext().readOnly) return;
+      const value = normalizeLiveMessageMode(button.dataset.mode),
+        previous = confirmedLiveMessageMode;
+      if (value === previous) return;
+      liveMessageModeBusy = true;
+      confirmedLiveMessageMode = value;
+      renderLiveMessageMode(value);
+      for (const item of liveModeButtons()) item.disabled = true;
+      try {
+        const result = await api('/api/studio-preferences', {
+          method: 'PATCH',
+          body: { liveMessageMode: value },
+        });
+        confirmedLiveMessageMode = normalizeLiveMessageMode(result?.liveMessageMode);
+        renderLiveMessageMode(confirmedLiveMessageMode);
+        publishAllowQuestions(result?.allowQuestionsByDefault, revisionNumber(result?.revision));
+        onStudioPreferences(result);
+        error('live-message-mode-error', false);
+      } catch {
+        confirmedLiveMessageMode = previous;
+        renderLiveMessageMode(previous);
+        error('live-message-mode-error', true);
+      } finally {
+        liveMessageModeBusy = false;
+        for (const item of liveModeButtons()) item.disabled = getContext().readOnly;
       }
     };
   }

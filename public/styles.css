@@ -4824,3 +4824,22 @@ a.sidebar-settings {
     padding-top: 18px;
   }
 }
+
+/* Collapse button placed inside the sidebar header. */
+.sidebar {
+  position: relative;
+}
+.sidebar-collapse-button {
+  position: absolute;
+  top: 18px;
+  right: 10px;
+  z-index: 2;
+}
+.sidebar-collapse-button svg {
+  transform: rotate(180deg);
+}
+@media (max-width: 760px) {
+  .sidebar-collapse-button {
+    display: none;
+  }
+}

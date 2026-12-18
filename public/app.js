@@ -967,6 +967,7 @@ function applyStudioPreferences(preferences) {
   syncEvolutionControls(preferences);
   if (changed) restoreGenerationSettings();
   refreshPresetCards();
+  updateComposer();
 }
 function rememberGenerationSettings(id, settings, revision = 0) {
   const known = generationConfirmed.get(id);
@@ -3489,12 +3490,14 @@ function imageContextFor(view) {
   };
 }
 function liveContextFor(view) {
-  const run = runForView(view);
+  // 视图对象在会话重建后可能被替换，始终以当前注册的视图为准，避免运行状态陈旧。
+  const current = convViews?.byId?.(view.id) || view;
+  const run = runForView(current);
   return {
-    draftKey: convViews.draftKeyFor(view),
+    draftKey: convViews.draftKeyFor(current),
     runId: run?.id,
-    sessionId: run?.sessionId || view.sessionId,
-    cwd: view.execCwd,
+    sessionId: run?.sessionId || current.sessionId,
+    cwd: current.execCwd,
     running: isRunning(run),
     stopping: run?.status === 'stopping',
     readOnly: state.readOnly,
@@ -3551,6 +3554,7 @@ function makeLiveMessages(view, images, text, roots) {
     api,
     imageComposer: images,
     getContext: () => liveContextFor(view),
+    getPreferenceMode: () => state.studioPreferences?.liveMessageMode || 'steer',
     onAccepted: ({ key, text: sent }) => convViews.acceptDraftFor(view, key, sent),
     onSent: (_, { context }) => {
       projectNavigation.sent(view.projectCwd, context.sessionId, context.runId);
@@ -7542,6 +7546,8 @@ const applySidebarCollapsed = (collapsed) => {
   sidebarShell?.classList.toggle('sidebar-collapsed', collapsed);
   const toggle = $('toggle-sidebar');
   if (toggle) toggle.setAttribute('aria-expanded', String(!collapsed));
+  const inner = $('sidebar-collapse');
+  if (inner) inner.setAttribute('aria-expanded', String(!collapsed));
 };
 const sidebarIsCollapsed = () => sidebarShell?.classList.contains('sidebar-collapsed') === true;
 applySidebarCollapsed(readStorage('sidebar-collapsed', false) === true);
@@ -7566,6 +7572,12 @@ toggleSidebarButton.onclick = () => {
   applySidebarCollapsed(collapsed);
   writeStorage('sidebar-collapsed', collapsed);
 };
+const sidebarCollapseButton = $('sidebar-collapse');
+if (sidebarCollapseButton)
+  sidebarCollapseButton.onclick = () => {
+    applySidebarCollapsed(true);
+    writeStorage('sidebar-collapsed', true);
+  };
 $('mobile-backdrop').onclick = closeSidebar;
 $('toggle-details').onclick = () => {
   if (dockingUI?.active) {

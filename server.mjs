@@ -360,6 +360,7 @@ export function createApp(options = {}) {
       evolutionMode: 'normal',
       subagentPromptMode: 'full',
       hotSessions: HOT_SESSIONS_DEFAULT,
+      liveMessageMode: 'steer',
       computerBackend: 'native',
       computerModel: '',
       computerThinking: '',
