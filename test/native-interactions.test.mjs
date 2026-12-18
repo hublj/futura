@@ -1,8 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { readFile, readdir, mkdtemp, mkdir, writeFile, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { createNativeInteractions } from '../lib/native-interactions.mjs';
 import { transformStudioRpc, transformStudioResponsesImages } from '../runtime/studio-rpc-hook.mjs';
 import { discoverCli } from '../lib/agent.mjs';
@@ -97,6 +100,54 @@ test('Responses image tool results are moved out of function_call_output on pack
     checked++;
   }
   assert.ok(checked >= 1);
+});
+
+test('Responses image loader applies through NODE_OPTIONS inside daemon workers', async () => {
+  const cli = discoverCli();
+  if (!cli?.packageDir) return;
+  const bundleDir = join(cli.packageDir, 'dist/bundle');
+  let chunk;
+  for (const name of await readdir(bundleDir)) {
+    if (!name.endsWith('.js')) continue;
+    if ((await readFile(join(bundleDir, name), 'utf8')).includes('function convertResponsesMessages(')) {
+      chunk = name;
+      break;
+    }
+  }
+  assert.ok(chunk, 'expected a bundled Responses message converter');
+  const script = `
+    const m = await import(${JSON.stringify(pathToFileURL(join(bundleDir, chunk)).href)});
+    const model = { id: 'sensenova-6.9-flash', provider: 'custom-1', api: 'openai-responses', reasoning: true, input: ['text', 'image'] };
+    const ctx = { systemPrompt: 's', messages: [
+      { role: 'user', content: [{ type: 'text', text: 'see screenshot' }], timestamp: Date.now() },
+      { role: 'assistant', model: model.id, provider: model.provider, api: model.api, content: [{ type: 'toolCall', id: 'call_1|fc_1', name: 'attach_image', arguments: {} }], stopReason: 'toolUse', timestamp: Date.now() },
+      { role: 'toolResult', toolCallId: 'call_1|fc_1', toolName: 'attach_image', content: [{ type: 'text', text: 'Loaded 1 image' }, { type: 'image', data: 'AAAA', mimeType: 'image/png' }], isError: false, timestamp: Date.now() }
+    ] };
+    const out = m.convertResponsesMessages(model, ctx, new Set(), { systemPrompt: false });
+    const tail = out.slice(-2).map((item) => item.type === 'function_call_output'
+      ? { type: item.type, output: item.output }
+      : { role: item.role, content: item.content?.map((part) => part.type) });
+    console.log(JSON.stringify(tail));
+  `;
+  const loader = pathToFileURL(join(process.cwd(), 'runtime', 'studio-responses-image-loader.mjs')).href;
+  const { stdout } = await promisify(execFile)(
+    process.execPath,
+    ['--input-type=module', '-e', script],
+    {
+      env: {
+        ...process.env,
+        NODE_OPTIONS: `--import="${loader}"`,
+        PRIME_STUDIO_RESPONSES_IMAGE_PACKAGE: cli.packageDir,
+      },
+      encoding: 'utf8',
+      timeout: 20000,
+      windowsHide: true,
+    },
+  );
+  assert.deepEqual(JSON.parse(stdout.trim().split(/\r?\n/).at(-1)), [
+    { type: 'function_call_output', output: 'Loaded 1 image' },
+    { role: 'user', content: ['input_text', 'input_image'] },
+  ]);
 });
 
 test('referenced images read current project files, detect deletion and reject private/outside paths', async (t) => {
