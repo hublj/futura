@@ -2822,6 +2822,7 @@ function renderMessage(m, index, nodes = messageNodes, cwd) {
     signature = JSON.stringify(m),
     old = nodes.get(id);
   if (old?.signature === signature) return old.node;
+  const emptyRetryNotice = m.role === 'system' && m.customType === 'empty_retry_notice';
   const agent =
     m.agentMessage ||
     (m.role === 'system' && (!m.customType || m.customType === 'agent_message')
@@ -2876,13 +2877,29 @@ function renderMessage(m, index, nodes = messageNodes, cwd) {
   }
   const n = el('article', `message ${['assistant', 'user'].includes(m.role) ? m.role : 'system'}`);
   n.dataset.messageId = id;
+  if (emptyRetryNotice) {
+    n.classList.add('empty-retry-notice');
+    n.dataset.emptyRetryState = m.emptyRetryState || 'retrying';
+  }
   const heading = el('div', 'message-heading'),
     avatar = el('span', 'message-avatar');
-  avatar.append(m.role === 'user' ? icon('user') : icon('model'));
+  avatar.append(
+    m.role === 'user'
+      ? icon('user')
+      : emptyRetryNotice
+        ? icon(m.emptyRetryState === 'exhausted' ? 'alert' : 'brain')
+        : icon('model'),
+  );
   heading.append(
     avatar,
     el('span', 'message-author', () =>
-      m.role === 'user' ? tr('ui.vous') : m.role === 'assistant' ? 'Prime Agent' : tr('ui.contexte'),
+      m.role === 'user'
+        ? tr('ui.vous')
+        : emptyRetryNotice
+          ? tr('ui.systeme')
+          : m.role === 'assistant'
+            ? 'Prime Agent'
+            : tr('ui.contexte'),
     ),
   );
   if (m.model) {
@@ -2893,7 +2910,20 @@ function renderMessage(m, index, nodes = messageNodes, cwd) {
   heading.append(el('span', 'message-time', () => dateLabel(m.timestamp)));
   n.append(heading);
   const body = el('div', 'message-body');
-  if (m.role === 'user') {
+  if (emptyRetryNotice) {
+    body.append(
+      el('div', 'empty-retry-notice-text', () =>
+        tr(
+          m.emptyRetryState === 'exhausted'
+            ? 'ui.reponse_vide_notice_echec'
+            : m.emptyRetryState === 'recovered'
+              ? 'ui.reponse_vide_notice_recuperee'
+              : 'ui.reponse_vide_notice',
+          { count: m.attempt || 1 },
+        ),
+      ),
+    );
+  } else if (m.role === 'user') {
     const blocks = parseSkillBlocks(m.text || '');
     const hasSkill = blocks.some((part) => part.type === 'skill');
     if (!hasSkill) bindText(body, () => m.text || '');
@@ -4542,6 +4572,27 @@ function findTool(run, id) {
   }
   return null;
 }
+function emptyAnswerNotice(run, patch = null) {
+  let notice = run.emptyAnswerNotice;
+  if (!notice)
+    notice = run.messages.find((m) => m.role === 'system' && m.customType === 'empty_retry_notice');
+  if (!notice) {
+    notice = {
+      id: `${run.id}-empty-retry-notice`,
+      role: 'system',
+      customType: 'empty_retry_notice',
+      emptyRetryState: 'retrying',
+      attempt: 1,
+      maxAttempts: 2,
+      timestamp: new Date().toISOString(),
+      tools: [],
+    };
+    run.messages.push(notice);
+  }
+  if (patch) Object.assign(notice, patch);
+  run.emptyAnswerNotice = notice;
+  return notice;
+}
 function applyRunEvent(run, e) {
   if (e.seq && e.seq <= run.lastSeq) return;
   if (e.seq) run.lastSeq = e.seq;
@@ -4604,6 +4655,8 @@ function applyRunEvent(run, e) {
           streaming: false,
           tools: (incoming.tools || []).map((t) => ({ ...t, ...known.get(t.id) })),
         });
+        if (run.emptyAnswerNotice && String(m.text || '').trim())
+          run.emptyAnswerNotice.emptyRetryState = 'recovered';
         run.currentMessage = null;
       } else if (incoming.role === 'user') {
         const user = run.messages.find((m) => m.role === 'user');
@@ -4680,8 +4733,14 @@ function applyRunEvent(run, e) {
       run.currentMessage = null;
       if (e.kind === 'empty_retry') {
         run.statusLabel = tr('ui.reponse_vide_nouvelle_tentative');
+        emptyAnswerNotice(run, {
+          emptyRetryState: 'retrying',
+          attempt: e.attempt || 1,
+          maxAttempts: e.maxAttempts || 2,
+        });
       } else {
         run.statusLabel = tr('ui.reponse_vide_echec');
+        emptyAnswerNotice(run, { emptyRetryState: 'exhausted' });
         toast(() => tr('ui.reponse_vide_echec'), true);
       }
       break;
@@ -4802,6 +4861,8 @@ async function finishRun(run, e) {
       if (current && h.messages?.length) {
         const owner = finishOrigin || state;
         acceptViewHistory(owner, h);
+        if (run.emptyAnswerNotice && !owner.history.some((m) => m.id === run.emptyAnswerNotice.id))
+          owner.history.push({ ...run.emptyAnswerNotice });
         if (translateKnown(e.error))
           owner.history.push({
             id: `${run.id}-error`,

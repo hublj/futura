@@ -1914,6 +1914,19 @@ a.sidebar-settings {
   padding: 12px 15px;
   margin-left: 34px;
 }
+.message.system.empty-retry-notice .message-body {
+  border-color: color-mix(in srgb, var(--amber) 35%, var(--line));
+  background: color-mix(in srgb, var(--amber) 10%, var(--surface));
+  color: var(--text);
+  font-size: 12px;
+}
+.message.system.empty-retry-notice[data-empty-retry-state="exhausted"] .message-body {
+  border-color: color-mix(in srgb, var(--red) 40%, var(--line));
+  background: color-mix(in srgb, var(--red) 7%, var(--surface));
+}
+.empty-retry-notice-text {
+  line-height: 1.6;
+}
 .markdown p {
   margin: 0 0 13px;
 }
