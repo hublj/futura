@@ -8,7 +8,7 @@ test('release catalog uses the real signature and a stable GitHub installer name
   assert.equal(manifest.platforms['windows-x86_64'].signature, signature.trim());
   assert.equal(
     manifest.platforms['windows-x86_64'].url,
-    'https://github.com/zerr0o/prime-agent-studio/releases/download/v2.8.0/Prime-Agent-Studio_2.8.0_x64-setup.exe',
+    'https://github.com/hublj/futura/releases/download/v2.8.0/Prime-Agent-Studio_2.8.0_x64-setup.exe',
   );
   assert.equal(manifest.notes, 'Release notes');
   for (const version of ['../x', '2.8.0-alpha.1', '2.8.0-rc.1', '2.8.0-beta', '2.8.0-beta.1.2', 'latest'])
@@ -23,7 +23,7 @@ test('beta catalog keeps signature checks and uses a beta GitHub installer name'
   assert.equal(manifest.platforms['windows-x86_64'].signature, signature.trim());
   assert.equal(
     manifest.platforms['windows-x86_64'].url,
-    'https://github.com/zerr0o/prime-agent-studio/releases/download/v3.7.0-beta.1/Prime-Agent-Studio_3.7.0-beta.1_x64-setup.exe',
+    'https://github.com/hublj/futura/releases/download/v3.7.0-beta.1/Prime-Agent-Studio_3.7.0-beta.1_x64-setup.exe',
   );
   assert.equal(manifest.notes, 'Beta notes');
   for (const signature of ['', 'not-a-signature'])

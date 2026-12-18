@@ -19,7 +19,7 @@
 <p align="center"><strong>English</strong> · <a href="README.fr.md" lang="fr">Français</a></p>
 
 <p align="center">
-  <a href="https://github.com/zerr0o/prime-agent-studio/releases/latest"><img src="https://img.shields.io/github/v/release/zerr0o/prime-agent-studio?logo=github&amp;label=release" alt="Latest release"></a>
+  <a href="https://github.com/hublj/futura/releases/latest"><img src="https://img.shields.io/github/v/release/hublj/futura?logo=github&amp;label=release" alt="Latest release"></a>
   <a href="#quick-start"><img src="https://img.shields.io/badge/platform-Windows-0078D4" alt="Windows x64"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
 </p>
@@ -27,7 +27,7 @@
 <a id="contents"></a>
 
 <p align="center">
-  <a href="https://github.com/zerr0o/prime-agent-studio/releases/latest"><strong>Download for Windows</strong></a> ·
+  <a href="https://github.com/hublj/futura/releases/latest"><strong>Download for Windows</strong></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#documentation">Documentation</a> ·
   <a href="docs/en/changelog.md">What's new</a>
@@ -91,7 +91,7 @@ The opt-in **public API** connects external applications and scripts to projects
 
 ## Quick start
 
-1. <a id="windows-application"></a><a id="windows-application-and-updates"></a>**Install.** Download the [Windows x64 installer](https://github.com/zerr0o/prime-agent-studio/releases/latest), then open **Prime Agent Studio**. Node.js is included.
+1. <a id="windows-application"></a><a id="windows-application-and-updates"></a>**Install.** Download the [Windows x64 installer](https://github.com/hublj/futura/releases/latest), then open **Prime Agent Studio**. Node.js is included.
 2. **Prepare.** Choose **Repair Studio** at first launch to download the engine and missing components, or reuse an existing installation. **Git Bash is required separately.** Initial setup needs Internet access.
 3. **Start a project.** Connect a model provider, add a project folder with **+**, choose a model and send your first request.
 
@@ -134,7 +134,7 @@ For an archive installation, replace Studio's files while keeping `.local`, then
 | **Work** | [Projects and conversations](docs/en/navigation.md) · [Voice messages](docs/en/voice.md) · [Roadmap](docs/en/roadmap.md) · [Project knowledge](docs/en/knowledge.md) |
 | **Use tools** | [Agents and files](docs/en/inspector.md) · [Commands and skills](docs/en/commands.md) · [MCP](docs/en/mcp.md) · [Computer Use](docs/en/computer-use.md) |
 | **Connect** | [Mobile access](docs/en/lan.md) · [PWA](docs/en/pwa.md) · [Public API](docs/en/api.md) |
-| **Contribute** | [Development](docs/en/development.md) · [Translations](docs/en/translations.md) · [Changelog](docs/en/changelog.md) · [Discussions](https://github.com/zerr0o/prime-agent-studio/discussions) |
+| **Contribute** | [Development](docs/en/development.md) · [Translations](docs/en/translations.md) · [Changelog](docs/en/changelog.md) · [Discussions](https://github.com/hublj/futura/discussions) |
 
 ## License and attribution
 

@@ -33,9 +33,8 @@ test('upgrade identity is frozen', () => {
 
 test('updater stays on the passive in-app path', () => {
   assert.equal(tauriConf.plugins.updater.windows.installMode, 'passive');
-  assert.deepEqual(tauriConf.plugins.updater.endpoints, [
-    'https://github.com/zerr0o/prime-agent-studio/releases/latest/download/latest.json',
-  ]);
+  // Futura disables the automatic updater endpoints (the fork ships its own builds).
+  assert.deepEqual(tauriConf.plugins.updater.endpoints, []);
   assert.ok(tauriConf.plugins.updater.pubkey.length > 0);
   assert.equal(lockVersion('tauri-plugin-updater'), '2.11.0');
   assert.equal(lockVersion('tauri-plugin-autostart'), '2.5.1');

@@ -5,7 +5,7 @@
 //! - Stable channel (includePrereleases=false, default) uses the configured
 //!   `latest.json` endpoint only. Preserved in updates.rs, untouched here.
 //! - Prerelease channel (includePrereleases=true) uses the fixed public GitHub
-//!   `zerr0o/prime-agent-studio` releases metadata, considers both eligible
+//!   `hublj/futura` releases metadata, considers both eligible
 //!   stable releases and all SemVer prereleases, picks the newest semver strictly greater
 //!   than current (never downgrade/equal), rejects drafts, unsupported tags
 //!   and releases missing a supported manifest asset, then builds a trusted
@@ -21,9 +21,9 @@
 use std::cmp::Ordering;
 
 pub const RELEASES_API_URL: &str =
-    "https://api.github.com/repos/zerr0o/prime-agent-studio/releases?per_page=100";
+    "https://api.github.com/repos/hublj/futura/releases?per_page=100";
 pub const DOWNLOAD_BASE_URL: &str =
-    "https://github.com/zerr0o/prime-agent-studio/releases/download";
+    "https://github.com/hublj/futura/releases/download";
 
 pub const STABLE_MANIFEST: &str = "latest.json";
 pub const BETA_MANIFEST: &str = "beta.json";
@@ -483,11 +483,11 @@ mod tests {
         let stable_url = build_manifest_url(&stable);
         assert_eq!(
             beta_url,
-            "https://github.com/zerr0o/prime-agent-studio/releases/download/v3.10.0-beta.4/beta.json"
+            "https://github.com/hublj/futura/releases/download/v3.10.0-beta.4/beta.json"
         );
         assert_eq!(
             stable_url,
-            "https://github.com/zerr0o/prime-agent-studio/releases/download/v3.10.0/latest.json"
+            "https://github.com/hublj/futura/releases/download/v3.10.0/latest.json"
         );
         assert!(manifest_url_is_trusted(&beta_url));
         assert!(manifest_url_is_trusted(&stable_url));
@@ -504,17 +504,17 @@ mod tests {
         assert_eq!(build_manifest_url(&parsed), beta_url);
         assert!(!beta_url.contains("evil"));
         for evil in [
-            "http://github.com/zerr0o/prime-agent-studio/releases/download/v3.10.0/latest.json",
-            "https://evil.example/zerr0o/prime-agent-studio/releases/download/v3.10.0/latest.json",
-            "https://github.com.evil.example/zerr0o/prime-agent-studio/releases/download/v3.10.0/latest.json",
-            "https://github.com/zerr0o/prime-agent-studio/releases/download/v3.10.0/latest.json?token=abc",
-            "https://github.com/zerr0o/prime-agent-studio/releases/download/v3.10.0/latest.json#frag",
-            "https://github.com/zerr0o/prime-agent-studio/releases/download/v3.10.0/../evil/latest.json",
-            "https://github.com/zerr0o/prime-agent-studio/releases/download/v3.10.0/%2e%2e/latest.json",
-            "https://github.com/zerr0o/prime-agent-studio/releases/download/v1.2.3/latest.json/extra",
+            "http://github.com/hublj/futura/releases/download/v3.10.0/latest.json",
+            "https://evil.example/hublj/futura/releases/download/v3.10.0/latest.json",
+            "https://github.com.evil.example/hublj/futura/releases/download/v3.10.0/latest.json",
+            "https://github.com/hublj/futura/releases/download/v3.10.0/latest.json?token=abc",
+            "https://github.com/hublj/futura/releases/download/v3.10.0/latest.json#frag",
+            "https://github.com/hublj/futura/releases/download/v3.10.0/../evil/latest.json",
+            "https://github.com/hublj/futura/releases/download/v3.10.0/%2e%2e/latest.json",
+            "https://github.com/hublj/futura/releases/download/v1.2.3/latest.json/extra",
             "https://github.com/zerr0o/other-repo/releases/download/v3.10.0/latest.json",
-            "https://github.com/zerr0o/prime-agent-studio/releases/download/3.10.0/latest.json",
-            "https://github.com/zerr0o/prime-agent-studio/releases/download/v01.2.3/latest.json",
+            "https://github.com/hublj/futura/releases/download/3.10.0/latest.json",
+            "https://github.com/hublj/futura/releases/download/v01.2.3/latest.json",
             "",
         ] {
             assert!(

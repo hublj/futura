@@ -24,7 +24,7 @@ export function updateManifest({ version, signature, notes = '', date = new Date
     platforms: {
       'windows-x86_64': {
         signature: signature.trim(),
-        url: `https://github.com/zerr0o/prime-agent-studio/releases/download/v${version}/Prime-Agent-Studio_${version}_x64-setup.exe`,
+        url: `https://github.com/hublj/futura/releases/download/v${version}/Prime-Agent-Studio_${version}_x64-setup.exe`,
       },
     },
   };
