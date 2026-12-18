@@ -4,7 +4,7 @@ import { readFile, readdir, mkdtemp, mkdir, writeFile, rm, symlink } from 'node:
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { createNativeInteractions } from '../lib/native-interactions.mjs';
-import { transformStudioRpc } from '../runtime/studio-rpc-hook.mjs';
+import { transformStudioRpc, transformStudioResponsesImages } from '../runtime/studio-rpc-hook.mjs';
 import { discoverCli } from '../lib/agent.mjs';
 import { createProjectFiles } from '../lib/project-files.mjs';
 
@@ -78,6 +78,25 @@ test('RPC adapter matches actual packaged and source modules and fails on incomp
     checked++;
   }
   assert.ok(checked >= 2);
+});
+
+test('Responses image tool results are moved out of function_call_output on packaged and source modules', async () => {
+  const cli = discoverCli();
+  if (!cli?.packageDir) return;
+  const root = cli.packageDir;
+  let checked = 0;
+  for (const name of await readdir(join(root, 'dist/bundle'))) {
+    if (!name.endsWith('.js')) continue;
+    const source = await readFile(join(root, 'dist/bundle', name), 'utf8');
+    if (!source.includes('function convertResponsesMessages(')) continue;
+    const adapted = transformStudioResponsesImages(source);
+    assert.equal(adapted.changed, true);
+    assert.match(adapted.source, /studioToolImages/);
+    assert.match(adapted.source, /Attached image\(s\) from tool result/);
+    assert.equal(transformStudioResponsesImages(adapted.source).changed, false);
+    checked++;
+  }
+  assert.ok(checked >= 1);
 });
 
 test('referenced images read current project files, detect deletion and reject private/outside paths', async (t) => {
