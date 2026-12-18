@@ -11,7 +11,7 @@ import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { isDirectInvocation } from './scripts/launcher-common.mjs';
 import { randomUUID } from 'node:crypto';
-import { createStore, HttpError, validateDirectory, cwdKey, validId } from './lib/store.mjs';
+import { createStore, HttpError, validateDirectory, cwdKey, validId, HOT_SESSIONS_DEFAULT } from './lib/store.mjs';
 import { parseHistoryLimit, pageHistoryMessages } from './lib/history-page.mjs';
 import { createWorktrees } from './lib/worktrees.mjs';
 import { createWorktreeRoutes } from './lib/worktree-routes.mjs';
@@ -359,6 +359,7 @@ export function createApp(options = {}) {
       agentSessionCreation: 'allow',
       evolutionMode: 'normal',
       subagentPromptMode: 'full',
+      hotSessions: HOT_SESSIONS_DEFAULT,
       computerBackend: 'native',
       computerModel: '',
       computerThinking: '',
@@ -844,6 +845,10 @@ export function createApp(options = {}) {
       .setAutoRefine(evolutionMode)
       .catch((error) => console.warn(`Auto-refine setting: ${error.message}`));
   }
+  // Hot-session pool size: persisted preference -> resident session limit.
+  function applyHotSessionsPreferences(prefs) {
+    return runtime.setResidentLimit?.(prefs?.hotSessions ?? HOT_SESSIONS_DEFAULT);
+  }
   // The stored model must exist, be available and read images when metadata says so.
   async function setStudioPreferencesGuarded(body) {
     if (!body || typeof body !== 'object' || Array.isArray(body))
@@ -928,6 +933,7 @@ export function createApp(options = {}) {
       await applyEvolutionPreferences(saved).catch((error) =>
         console.warn(`Evolution preferences: ${error.message}`),
       );
+    if (Object.hasOwn(body, 'hotSessions')) applyHotSessionsPreferences(saved);
     return saved;
   }
   function activeRuns() {
@@ -2710,6 +2716,7 @@ export function createApp(options = {}) {
     runs,
     pushService,
     applyEvolutionPreferences,
+    applyHotSessionsPreferences,
     close,
   };
 }
@@ -2747,6 +2754,11 @@ if (isDirectInvocation(import.meta.url)) {
     await app.applyEvolutionPreferences(await app.store.getStudioPreferences());
   } catch (error) {
     console.warn(`Evolution preferences: ${error.message}`);
+  }
+  try {
+    app.applyHotSessionsPreferences(await app.store.getStudioPreferences());
+  } catch (error) {
+    console.warn(`Hot sessions preferences: ${error.message}`);
   }
   // B2: replay-or-rollback pending .pastudio imports before accepting traffic.
   await app.projectArchives.recoverPending().catch(() => {});

@@ -390,6 +390,8 @@ export const messages = {
   'subagentPrompt.composerTitle': {"fr":"Prompt des sous-agents : Complet = modèle du prompt principal ; Compact = tâche + dossier + compte rendu seulement","en":"Subagent prompt: Full = main prompt template; Compact = task + working directory + how to report back only","zh":"子代理提示词：完整=沿用主对话模板；精简=只给任务、工作目录和回报方式"},
   'subagentPrompt.shortFull': {"fr":"Complet","en":"Full","zh":"完整"},
   'subagentPrompt.shortCompact': {"fr":"Compact","en":"Compact","zh":"精简"},
+  'hotSessions.label': {"fr":"Sessions à chaud","en":"Hot sessions","zh":"热会话数量"},
+  'hotSessions.note': {"fr":"Garde les N dernières conversations prêtes dans le moteur (3 à 10). Changer de conversation puis revenir reste instantané ; au-delà, la plus ancienne est libérée.","en":"Keeps the last N conversations warm in the engine (3 to 10). Switching away and back stays instant while a conversation is in the pool; beyond that, the oldest one is released.","zh":"让最近 N 个对话的引擎内核保持常驻（3～10 个）。在这些对话之间切换再回来发送不用重新启动；超出数量时自动释放最久没用的那个。"},
   'notifications.title': {"fr":"Notifications","en":"Notifications","zh":"通知"},
   'notifications.scope': {"fr":"Application Windows · Ce PC","en":"Windows application · This PC","zh":"Windows 应用程序 · 这台电脑"},
   'notifications.questions': {"fr":"Question de l’agent","en":"Agent question","zh":"智能体提问"},

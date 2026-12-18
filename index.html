@@ -1859,6 +1859,29 @@
               </select>
             </div>
             <p id="subagent-prompt-mode-error" class="form-error" role="alert" hidden></p>
+            <div class="settings-row">
+              <div>
+                <label for="hot-sessions" data-i18n="hotSessions.label">Sessions à chaud</label>
+                <p data-i18n="hotSessions.note">
+                  Garde les N dernières conversations prêtes dans le moteur (3 à 10). Changer de
+                  conversation puis revenir reste instantané ; au-delà, la plus ancienne est libérée.
+                </p>
+              </div>
+              <div class="hot-sessions-control">
+                <input
+                  id="hot-sessions"
+                  type="range"
+                  min="3"
+                  max="10"
+                  step="1"
+                  value="5"
+                  data-i18n-aria-label="hotSessions.label"
+                  disabled
+                />
+                <output id="hot-sessions-value" for="hot-sessions">5</output>
+              </div>
+            </div>
+            <p id="hot-sessions-error" class="form-error" role="alert" hidden></p>
             <p class="settings-footnote" data-i18n="settings.models_note"></p>
           </section>
           <section

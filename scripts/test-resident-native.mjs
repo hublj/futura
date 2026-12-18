@@ -284,12 +284,72 @@ try {
   assert.equal(kernelPid2, kernelPid1, 'second message reuses the same Python kernel process');
   console.log(`warm python kernel ok: pid ${kernelPid1}`);
 
-  // 6. Shutdown releases idle warm processes (CLI and its Python kernel).
+  // 6. Hot-session pool: switching conversations and coming back keeps the
+  // warm process, until the configured slot count pushes the oldest one out.
+  assert.equal(runtime.setResidentLimit(2), 2);
+  const handleB1 = await runtime.start({
+    cwd,
+    model: 'fixture/resident',
+    thinking: 'off',
+    message: 'Session B',
+    allowQuestions: true,
+    sharedMemories: false,
+  });
+  assert.equal((await handleB1.done).status, 'completed');
+  const sessionB = handleB1.sessionId;
+  assert.equal(pidAlive(handleB1.pid), true, 'second conversation stays warm');
+  // Switch back to A: same CLI (and therefore same worker and Python kernel).
+  const handleAback = await runtime.start({
+    cwd,
+    sessionId,
+    sessionFile,
+    model: 'fixture/resident',
+    thinking: 'off',
+    message: 'Retour sur A',
+    allowQuestions: true,
+    sharedMemories: false,
+  });
+  assert.equal(handleAback.pid, residentPid, 'switching away and back keeps a hot session warm');
+  assert.equal((await handleAback.done).status, 'completed');
+  // Reusing A made it the most recent: starting C evicts B, not A.
+  const handleC = await runtime.start({
+    cwd,
+    model: 'fixture/resident',
+    thinking: 'off',
+    message: 'Session C',
+    allowQuestions: true,
+    sharedMemories: false,
+  });
+  assert.equal((await handleC.done).status, 'completed');
+  await until(() => !pidAlive(handleB1.pid), 15000, 'oldest warm session B was not evicted');
+  assert.equal(pidAlive(residentPid), true, 'recent session A survives eviction');
+  // B is out of the pool: its next message cold-starts, evicting now-oldest A.
+  const handleB2 = await runtime.start({
+    cwd,
+    sessionId: sessionB,
+    sessionFile: join(sessionDir, `${sessionB}.jsonl`),
+    model: 'fixture/resident',
+    thinking: 'off',
+    message: 'Session B après éviction',
+    allowQuestions: true,
+    sharedMemories: false,
+  });
+  assert.notEqual(handleB2.pid, handleB1.pid, 'evicted conversation cold-starts again');
+  assert.equal((await handleB2.done).status, 'completed');
+  await until(() => !pidAlive(residentPid), 15000, 'insertion over the pool limit did not evict A');
+  assert.equal(pidAlive(handleC.pid), true, 'session C stays warm');
+  // Lowering the limit releases the oldest idle session immediately.
+  assert.equal(runtime.setResidentLimit(1), 1);
+  await until(() => !pidAlive(handleC.pid), 15000, 'lowering the pool limit did not evict C');
+  assert.equal(pidAlive(handleB2.pid), true, 'most recent session B stays warm');
+  console.log('hot-session pool ok: LRU slot eviction + switch back reuse');
+
+  // 7. Shutdown releases idle warm processes (CLI and its Python kernel).
   await runtime.close();
-  await until(() => !pidAlive(residentPid), 10000, 'warm process survived runtime.close()');
+  await until(() => !pidAlive(handleB2.pid), 10000, 'warm process survived runtime.close()');
   await until(() => !pidAlive(kernelPid1), 10000, 'warm kernel survived runtime.close()');
 
-  // 7. Idle timeout evicts an unused warm process.
+  // 8. Idle timeout evicts an unused warm process (explicit opt-in setting).
   secondRuntime = createAgentRuntime({
     agentHome,
     sessionDir,

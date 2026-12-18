@@ -58,10 +58,16 @@ export function createInteractionSettings({
     confirmedEvolutionMode = 'normal',
     subagentPromptBusy = false,
     confirmedSubagentPromptMode = 'full',
+    hotSessionsBusy = false,
+    confirmedHotSessions = 5,
     preferences;
   const normalizeEvolutionMode = (value) =>
     ['normal', 'standard', 'aggressive'].includes(value) ? value : 'normal';
   const normalizeSubagentPromptMode = (value) => (value === 'compact' ? 'compact' : 'full');
+  const normalizeHotSessions = (value) => {
+    const count = Number(value);
+    return Number.isInteger(count) && count >= 3 && count <= 10 ? count : 5;
+  };
   const error = (id, failed) => {
     $(id).hidden = !failed;
     bindText($(id), () => (failed ? t('interactionSettings.saveError') : ''));
@@ -103,6 +109,31 @@ export function createInteractionSettings({
       return null;
     }
   };
+  const hotSessionsControl = () => {
+    try {
+      return $('hot-sessions');
+    } catch {
+      return null;
+    }
+  };
+  const hotSessionsValue = () => {
+    try {
+      return $('hot-sessions-value');
+    } catch {
+      return null;
+    }
+  };
+  function renderHotSessions(value) {
+    const control = hotSessionsControl();
+    if (control) control.value = String(value);
+    const output = hotSessionsValue();
+    if (output) output.textContent = String(value);
+  }
+  function applyHotSessions(value) {
+    if (hotSessionsBusy) return;
+    confirmedHotSessions = normalizeHotSessions(value);
+    renderHotSessions(confirmedHotSessions);
+  }
   function applyEvolutionMode(value) {
     if (evolutionBusy) return;
     confirmedEvolutionMode = normalizeEvolutionMode(value);
@@ -140,11 +171,13 @@ export function createInteractionSettings({
         applyAgentSessionCreation(result.agentSessionCreation);
         applyEvolutionMode(result.evolutionMode);
         applySubagentPromptMode(result.subagentPromptMode);
+        applyHotSessions(result.hotSessions);
         onStudioPreferences(result);
         error('default-questions-error', false);
         error('agent-session-creation-error', false);
         error('evolution-mode-error', false);
         error('subagent-prompt-mode-error', false);
+        error('hot-sessions-error', false);
       }
     } catch {
       error('default-questions-error', true);
@@ -157,6 +190,8 @@ export function createInteractionSettings({
       if (evolution && !evolutionBusy) evolution.disabled = getContext().readOnly;
       const subagentPrompt = subagentPromptControl();
       if (subagentPrompt && !subagentPromptBusy) subagentPrompt.disabled = getContext().readOnly;
+      const hotSessions = hotSessionsControl();
+      if (hotSessions && !hotSessionsBusy) hotSessions.disabled = getContext().readOnly;
     }
   }
   $('default-allow-questions').onchange = async () => {
@@ -284,6 +319,42 @@ export function createInteractionSettings({
         error('subagent-prompt-mode-error', true);
       } finally {
         subagentPromptBusy = false;
+        control.disabled = getContext().readOnly;
+      }
+    };
+  }
+  const hotSessionsNode = hotSessionsControl();
+  if (hotSessionsNode) {
+    renderHotSessions(confirmedHotSessions);
+    hotSessionsNode.oninput = () => {
+      const output = hotSessionsValue();
+      if (output) output.textContent = String(normalizeHotSessions(hotSessionsNode.value));
+    };
+    hotSessionsNode.onchange = async () => {
+      const control = hotSessionsControl();
+      if (!control || hotSessionsBusy || getContext().readOnly) return;
+      const value = normalizeHotSessions(control.value);
+      const previous = confirmedHotSessions;
+      renderHotSessions(value);
+      if (value === previous) return;
+      hotSessionsBusy = true;
+      control.disabled = true;
+      try {
+        const result = await api('/api/studio-preferences', {
+          method: 'PATCH',
+          body: { hotSessions: value },
+        });
+        confirmedHotSessions = normalizeHotSessions(result?.hotSessions);
+        renderHotSessions(confirmedHotSessions);
+        publishAllowQuestions(result?.allowQuestionsByDefault, revisionNumber(result?.revision));
+        onStudioPreferences(result);
+        error('hot-sessions-error', false);
+      } catch {
+        confirmedHotSessions = previous;
+        renderHotSessions(previous);
+        error('hot-sessions-error', true);
+      } finally {
+        hotSessionsBusy = false;
         control.disabled = getContext().readOnly;
       }
     };
