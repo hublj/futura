@@ -3211,21 +3211,49 @@ const pendingRenderRuns = new Set();
 let bottomScrollFrame = 0;
 let followConversation = true;
 let lastConversationTop = 0;
-function scheduleMessages(onlyRun = null) {
+function scheduleMessages(onlyRun = null, options = {}) {
   pendingRenderRuns.add(onlyRun);
-  if (renderScheduled) {
-    // A concurrent second run widens the pending frame instead of stealing it.
+  // Streaming text/thinking deltas arrive far faster than the transcript needs
+  // to repaint. Coalesce them to a ~20fps budget (with a trailing frame) while
+  // control events still flush on the very next animation frame.
+  const immediate = options.throttle !== true;
+  if (immediate) {
+    if (scheduleMessages.timer) {
+      clearTimeout(scheduleMessages.timer);
+      scheduleMessages.timer = 0;
+    }
+  } else if (scheduleMessages.queued || scheduleMessages.timer) {
     return;
   }
-  renderScheduled = true;
-  requestAnimationFrame(() => {
-    renderScheduled = false;
-    const onlyRuns = pendingRenderRuns.has(null) ? null : new Set(pendingRenderRuns);
-    pendingRenderRuns.clear();
-    renderMessages(false, onlyRuns);
-    renderDetails();
-    updateComposer();
-  });
+  if (scheduleMessages.queued) return;
+  const queueFrame = () => {
+    if (scheduleMessages.queued) return;
+    scheduleMessages.queued = true;
+    renderScheduled = true;
+    requestAnimationFrame(() => {
+      scheduleMessages.queued = false;
+      renderScheduled = false;
+      scheduleMessages.lastFlush = typeof performance !== 'undefined' ? performance.now() : 0;
+      const onlyRuns = pendingRenderRuns.has(null) ? null : new Set(pendingRenderRuns);
+      pendingRenderRuns.clear();
+      renderMessages(false, onlyRuns);
+      renderDetails();
+      updateComposer();
+    });
+  };
+  if (!immediate) {
+    const now = typeof performance !== 'undefined' ? performance.now() : 0;
+    const delay = scheduleMessages.lastFlush ? 50 - (now - scheduleMessages.lastFlush) : 0;
+    if (delay > 0 && typeof setTimeout === 'function') {
+      renderScheduled = true;
+      scheduleMessages.timer = setTimeout(() => {
+        scheduleMessages.timer = 0;
+        queueFrame();
+      }, delay);
+      return;
+    }
+  }
+  queueFrame();
 }
 function renderMessages(forceScroll = false, onlyRuns = null) {
   // Live routing: the host column always shows the primary view; the focused
@@ -4649,22 +4677,23 @@ function applyRunEvent(run, e) {
     run.contextRevision = (run.contextRevision || 0) + 1;
     refreshComposerGauges();
   }
+  const streamingDelta = e.kind === 'text' || e.kind === 'thinking';
   if (convViews?.composerLive?.()) {
     // Coalesce live deltas per frame; never repaint the full history in the SSE callback.
     // The frame is owner-routed: only panes bound to this run repaint.
     convViews.notifyRunEvent(run, e.kind);
-    scheduleMessages(run);
+    scheduleMessages(run, { throttle: streamingDelta });
   } else if (convViews) {
     const origin = convViews.byRun(run.id);
     if (origin && convViews.isFocused(origin.id)) {
-      if (state.viewRunId === run.id) scheduleMessages();
+      if (state.viewRunId === run.id) scheduleMessages(null, { throttle: streamingDelta });
     } else if (origin) {
       convViews.notifyRunEvent(run, e.kind);
     } else if (state.viewRunId === run.id) {
-      scheduleMessages();
+      scheduleMessages(null, { throttle: streamingDelta });
     }
   } else if (state.viewRunId === run.id) {
-    scheduleMessages();
+    scheduleMessages(null, { throttle: streamingDelta });
   }
 }
 function subscribe(run) {
