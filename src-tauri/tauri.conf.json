@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Prime Agent Studio",
+  "productName": "未来 Futura",
   "version": "../package.json",
   "identifier": "com.primeagent.studio",
   "build": {
@@ -51,7 +51,7 @@
     },
     "publisher": "zerr0o",
     "copyright": "Copyright (c) zerr0o",
-    "shortDescription": "Votre espace de travail pour Prime Agent",
+    "shortDescription": "Votre espace de travail pour Futura",
     "windows": {
       "webviewInstallMode": {
         "type": "downloadBootstrapper",
@@ -61,7 +61,7 @@
         "installMode": "currentUser",
         "languages": ["French", "English", "SimpChinese"],
         "displayLanguageSelector": true,
-        "startMenuFolder": "Prime Agent Studio"
+        "startMenuFolder": "未来 Futura"
       }
     },
     "createUpdaterArtifacts": true

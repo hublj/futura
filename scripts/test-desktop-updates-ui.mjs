@@ -32,16 +32,16 @@ const VIEWPORTS = {
 };
 const TEXT = {
   'fr-FR': {
-    update: 'Mettre \u00e0 jour Studio',
-    repair: 'R\u00e9parer Studio',
+    update: 'Mettre \u00e0 jour Futura',
+    repair: 'R\u00e9parer Futura',
     restart: 'Red\u00e9marrer maintenant',
-    back: 'Retour au Studio',
+    back: 'Retour au Futura',
   },
   'en-US': {
-    update: 'Update Studio',
-    repair: 'Repair Studio',
+    update: 'Update Futura',
+    repair: 'Repair Futura',
     restart: 'Restart now',
-    back: 'Back to Studio',
+    back: 'Back to Futura',
   },
 };
 try {
@@ -260,7 +260,7 @@ try {
         await page.locator('#server-restart').click();
         await page.locator('#restart-proceed').click();
         await expect(page.locator('#start')).toHaveText(
-          locale === 'fr-FR' ? 'Ouvrir le Studio' : 'Open Studio',
+          locale === 'fr-FR' ? 'Ouvrir le Futura' : 'Open Futura',
         );
         await expect(page.locator('#components-status')).toHaveText(
           locale === 'fr-FR' ? 'Tous les composants sont prêts.' : 'All components are ready.',

@@ -9,7 +9,7 @@ shell.CurrentDirectory = root
 
 node = FindNode()
 If node = "" Then
-  If Not quiet Then MsgBox "Node.js est introuvable. Installez Node.js 20 ou plus, puis relancez Prime Agent Studio." & vbCrLf & vbCrLf & "Vous pouvez aussi configurer PRIME_AGENT_GUI_NODE avec le chemin complet de node.exe.", vbCritical, "Prime Agent Studio"
+  If Not quiet Then MsgBox "Node.js est introuvable. Installez Node.js 20 ou plus, puis relancez Futura." & vbCrLf & vbCrLf & "Vous pouvez aussi configurer PRIME_AGENT_GUI_NODE avec le chemin complet de node.exe.", vbCritical, "Futura"
   WScript.Quit 1
 End If
 
@@ -26,7 +26,7 @@ result = shell.Run(command, 0, True)
 If Err.Number <> 0 Then result = 1
 On Error GoTo 0
 If result <> 0 Then
-  If Not quiet Then MsgBox "Impossible de lancer Prime Agent Studio." & vbCrLf & vbCrLf & "Consultez les journaux dans :" & vbCrLf & files.BuildPath(root, ".local\logs"), vbCritical, "Prime Agent Studio"
+  If Not quiet Then MsgBox "Impossible de lancer Futura." & vbCrLf & vbCrLf & "Consultez les journaux dans :" & vbCrLf & files.BuildPath(root, ".local\logs"), vbCritical, "Futura"
   WScript.Quit result
 End If
 

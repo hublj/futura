@@ -17,7 +17,7 @@ export async function importLegacyData(sourceRoot, dataDir) {
   const source = resolve(sourceRoot, '.local');
   if (!existsSync(join(sourceRoot, 'server.mjs')) || !existsSync(join(source, 'workspace.json')))
     throw new Error(
-      'Cette installation ne contient pas les données du Studio. / Studio data not found in this installation.',
+      'Cette installation ne contient pas les données de Futura. / Futura data not found in this installation.',
     );
   const staging = `${dataDir}.import-${randomUUID()}`;
   try {
@@ -66,7 +66,7 @@ export async function startDesktop(
   // Never attach Desktop to a backend that could silently launch a headless target.
   const reused = async (health) => {
     if (health?.nativeBrowserOnly !== true) throw new Error(
-      'Ce serveur ne prend pas en charge le navigateur natif exclusif. Laissez ses tâches finir puis arrêtez-le avant de relancer Studio Desktop. / This server does not enforce a native-only browser. Let its runs finish, then stop it and start Studio Desktop again.',
+      'Ce serveur ne prend pas en charge le navigateur natif exclusif. Laissez ses tâches finir puis arrêtez-le avant de relancer Futura. / This server does not enforce a native-only browser. Let its runs finish, then stop it and start Futura again.',
     );
     // Read-only metadata, no engine probe or download on warm reuse.
     const manifest = await readFile(join(resourceDir, 'desktop-resource.json'), 'utf8')
@@ -83,7 +83,7 @@ export async function startDesktop(
   if (initial.state === 'ready') return reused(initial.health);
   if (initial.state !== 'absent')
     throw new Error(
-      'Le port du Studio est occupé par un autre service. / Studio port is occupied by another service.',
+      'Le port de Futura est occupé par un autre service. / Futura port is occupied by another service.',
     );
   await mkdir(dataRoot, { recursive: true });
   // Cold cheap gate (no exec/download): valid receipt starts immediately.
@@ -100,7 +100,7 @@ export async function startDesktop(
     const current = await probe(port);
     if (current.state === 'ready') return reused(current.health);
     if (current.state !== 'absent')
-      throw new Error('Le port du Studio est occupé. / Studio port is occupied.');
+      throw new Error('Le port de Futura est occupé. / Futura port is occupied.');
     const manifest = JSON.parse(await readFile(join(resourceDir, 'desktop-resource.json'), 'utf8'));
     if (!/^[a-f0-9]{64}$/.test(manifest.identity)) throw new Error('Invalid desktop resource manifest');
     const versions = join(dataRoot, 'versions');

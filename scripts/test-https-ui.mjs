@@ -81,7 +81,7 @@ try {
   );
   await page.locator('#settings-tab-remote').click();
   await refreshed;
-  await expect(card.locator('.network-description')).toHaveText('Install Studio on your phone.');
+  await expect(card.locator('.network-description')).toHaveText('Install Futura on your phone.');
   // The remote tab re-renders its cards on every refresh (click fetch, 8 s silent
   // poller), detaching #network-https mid-action. Anchor the scroll on the stable
   // panel section and only wait (never act) on the re-rendered toggle.

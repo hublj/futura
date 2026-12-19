@@ -490,22 +490,22 @@ fn node_paths_drop_the_verbatim_prefix() {
 fn tray_menu_has_chinese_labels_and_preserves_french_and_english() {
     assert_eq!(
         super::tray_labels(Some("zh-CN")),
-        ("打开 Studio", "Studio 偏好设置", "退出 Studio")
+        ("打开 未来 Futura", "未来 Futura 偏好设置", "退出 未来 Futura")
     );
     assert_eq!(
         super::tray_labels(Some("zh_TW")),
-        ("打开 Studio", "Studio 偏好设置", "退出 Studio")
+        ("打开 未来 Futura", "未来 Futura 偏好设置", "退出 未来 Futura")
     );
     assert_eq!(
         super::tray_labels(Some("fr-FR")),
-        ("Ouvrir le Studio", "Préférences du Studio", "Quitter l’application")
+        ("Ouvrir Futura", "Préférences de Futura", "Quitter l’application")
     );
     assert_eq!(
         super::tray_labels(Some("en-US")),
-        ("Open Studio", "Studio preferences", "Quit application")
+        ("Open Futura", "Futura preferences", "Quit application")
     );
     assert_eq!(
         super::tray_labels(None),
-        ("Open Studio", "Studio preferences", "Quit application")
+        ("Open Futura", "Futura preferences", "Quit application")
     );
 }

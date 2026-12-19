@@ -6,9 +6,9 @@ import { createStabilityFixture } from './fixtures/session-stability.mjs';
 import { mockDesktopUpdates } from './fixtures/desktop-updates.mjs';
 
 const TITLES = {
-  install: { 'fr-FR': 'Mettre à jour Studio ?', 'en-US': 'Update Studio?' },
+  install: { 'fr-FR': 'Mettre à jour Futura ?', 'en-US': 'Update Futura?' },
   restart: { 'fr-FR': 'Redémarrer complètement le serveur ?', 'en-US': 'Fully restart the server?' },
-  quit: { 'fr-FR': 'Arrêter le serveur et quitter Studio ?', 'en-US': 'Stop the server and quit Studio?' },
+  quit: { 'fr-FR': 'Arrêter le serveur et quitter Futura ?', 'en-US': 'Stop the server and quit Futura?' },
 };
 
 const fixture = await createStabilityFixture();

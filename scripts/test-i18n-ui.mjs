@@ -248,13 +248,13 @@ try {
   await mobile.goto(remoteUrl);
   await expect(mobile.locator('[data-i18n="login.heading"]')).toHaveText('Your studio, within reach.');
   await mobile.locator('#code').fill('00000000');
-  await mobile.getByRole('button', { name: 'Open Studio', exact: true }).click();
+  await mobile.getByRole('button', { name: 'Open Futura', exact: true }).click();
   await expect(mobile.locator('.error')).toHaveText('Incorrect code. Please try again.');
   await mobile.locator('#login-language').selectOption('fr');
   await expect(mobile.locator('.error')).toHaveText('Code incorrect. Réessayez.');
   await mobile.locator('#login-language').selectOption('en');
   await mobile.locator('#code').fill(code);
-  await mobile.getByRole('button', { name: 'Open Studio', exact: true }).click();
+  await mobile.getByRole('button', { name: 'Open Futura', exact: true }).click();
   await expect(mobile.locator('#connection-label')).toHaveText('Engine connected');
   await mobile.locator('#toggle-sidebar').click();
   if (!(await mobile.locator('#settings-dialog').isVisible())) await mobile.locator('#open-settings').click();
@@ -281,7 +281,7 @@ try {
   await expect.poll(() => mobile.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   await mobileContext.setOffline(true);
   await mobile.reload();
-  await expect(mobile.locator('.pwa-offline h1')).toHaveText('Let’s reconnect to your Studio.');
+  await expect(mobile.locator('.pwa-offline h1')).toHaveText('Let’s reconnect to your Futura.');
   await expect(mobile.locator('html')).toHaveAttribute('lang', 'en');
   await mobile.screenshot({ path: join(temp, 'offline-en.png'), fullPage: true });
   await mobileContext.close();

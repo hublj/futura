@@ -607,7 +607,7 @@ async function runPhase({ label, interactive, pngBase64, pngPrefix, resultsDir, 
           } else {
             assert.match(
               text,
-              /off|Enable it in Studio/i,
+              /off|Enable it in Futura/i,
               label + ': disabled status must refuse with enable hint, got ' + text.slice(0, 300),
             );
             calls.push(label + ':status-disabled-refusal');
@@ -617,7 +617,7 @@ async function runPhase({ label, interactive, pngBase64, pngPrefix, resultsDir, 
           const text = lastToolText(body.messages);
           assert.match(
             text,
-            /off|Enable it in Studio/i,
+            /off|Enable it in Futura/i,
             label + ': disabled observe must refuse with enable hint, got ' + text.slice(0, 300),
           );
           calls.push(label + ':observe-disabled-refusal');

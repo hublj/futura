@@ -10,7 +10,7 @@ execFileSync(
   [
     join(root, 'node_modules/@tauri-apps/cli/tauri.js'),
     'icon',
-    join(root, 'assets/prime-agent.svg'),
+    join(root, 'assets/prime-agent-master.png'),
     '--output',
     generated,
   ],
@@ -21,7 +21,7 @@ const ico = await readFile(join(generated, 'icon.ico'));
 const entries = Array.from({ length: ico.readUInt16LE(4) }, (_, i) =>
   Buffer.from(ico.subarray(6 + i * 16, 22 + i * 16)),
 );
-// Tauri's ICO decoder uses entry zero for WM_SETICON. Keep the vector-rendered 256px image first;
+// Tauri's ICO decoder uses entry zero for WM_SETICON. Keep the 256px image first;
 // the EXE still includes all sizes so Windows can select the best image for its current DPI.
 entries.sort((a, b) => (b[0] || 256) - (a[0] || 256));
 entries.forEach((entry, i) => entry.copy(ico, 6 + i * 16));

@@ -172,7 +172,7 @@ try {
   const scanner = page.locator('#machine-scanner');
   await expect(scanner).toBeVisible();
   await expect(page.locator('#machine-scan-status')).toHaveText(
-    'Ce QR code ne contient pas d’adresse de Studio.',
+    'Ce QR code ne contient pas d’adresse de Futura.',
     { timeout: 15000 },
   );
   await shot(page, 'scanner');
@@ -199,7 +199,7 @@ try {
   await expect(rows.nth(3).locator('.machine-kind')).toHaveText('Tailscale');
   await page.locator('#machine-photo').setInputFiles(foreign);
   await expect(page.locator('#machine-message')).toHaveText(
-    'Ce QR code ne contient pas d’adresse de Studio.',
+    'Ce QR code ne contient pas d’adresse de Futura.',
   );
   await page.locator('#machine-photo').setInputFiles(blank);
   await expect(page.locator('#machine-message')).toHaveText('Aucun QR code lisible sur cette photo.');
@@ -291,7 +291,7 @@ try {
   await expect(page.locator('#machine-address')).toHaveValue('http://100.91.42.10:3089');
   await page.getByRole('button', { name: 'Annuler' }).click();
   await page.goto(url + '/');
-  await expect(page.locator('h1')).toHaveText('Retrouvons votre Studio.');
+  await expect(page.locator('h1')).toHaveText('Retrouvons votre Futura.');
   await shot(page, 'offline');
   await page.getByRole('link', { name: 'Ouvrir une autre machine' }).click();
   await expect(rows).toHaveCount(3);

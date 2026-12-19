@@ -2550,7 +2550,7 @@ function renderDetails() {
   );
   bindAttribute($('header-session'), 'title', () => $('header-session').textContent);
   bindAttribute(document, 'title', () =>
-    s?.title ? `${s.title} · Prime Agent Studio` : 'Prime Agent Studio',
+    s?.title ? `${s.title} · 未来 Futura` : '未来 Futura',
   );
   bindText($('welcome-project').lastElementChild, () =>
     welcomeProjectText(dockingUI?.active ? convViews?.byId(PRIMARY_VIEW_ID)?.projectCwd : state.projectCwd),

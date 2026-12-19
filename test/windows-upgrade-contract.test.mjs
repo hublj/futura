@@ -17,12 +17,12 @@ const lockVersion = (n) =>
   read('src-tauri/Cargo.lock').match(new RegExp(`name = "${n}"\r?\nversion = "([^"]+)"`))[1];
 
 test('upgrade identity is frozen', () => {
-  assert.equal(tauriConf.productName, 'Prime Agent Studio');
+  assert.equal(tauriConf.productName, '未来 Futura');
   assert.equal(tauriConf.identifier, 'com.primeagent.studio');
   const nsis = tauriConf.bundle.windows.nsis;
   assert.ok(tauriConf.bundle.targets.includes('nsis'));
   assert.equal(nsis.installMode, 'currentUser');
-  assert.equal(nsis.startMenuFolder, 'Prime Agent Studio');
+  assert.equal(nsis.startMenuFolder, '未来 Futura');
   assert.ok(!nsis.installerHooks, 'stock NSIS template guards apply');
   assert.ok(!nsis.template, 'stock NSIS template guards apply');
   if (tauriConf.mainBinaryName) assert.equal(tauriConf.mainBinaryName, 'prime-agent-studio');

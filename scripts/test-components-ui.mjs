@@ -345,7 +345,7 @@ try {
       .poll(() => page.evaluate(() => window.calls.some((c) => c.name === 'desktop_start')))
       .toBe(true);
     await expect(page.locator('#title')).toContainText(
-      fr ? 'Terminer la mise \u00e0 jour' : 'Finish the Studio update',
+      fr ? 'Terminer la mise \u00e0 jour' : 'Finish the Futura update',
     );
     await expect(page.locator('#description')).toContainText(fr ? 'si besoin' : 'if needed');
     await expect(page.locator('#components-note')).toContainText('0.9.8');

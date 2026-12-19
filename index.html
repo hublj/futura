@@ -10,7 +10,7 @@
     <meta name="theme-color" content="#1b1c1e" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Prime Agent" />
-    <title>Prime Agent Studio</title>
+    <title>未来 Futura</title>
     <link rel="icon" type="image/svg+xml" href="/assets/prime-agent.svg" />
     <link rel="icon" type="image/png" sizes="192x192" href="/assets/prime-agent-192.png" />
     <link rel="icon" type="image/png" sizes="512x512" href="/assets/prime-agent-512.png" />
@@ -60,17 +60,11 @@
         <a
           href="/"
           class="brand"
-          aria-label="Prime Agent Studio, accueil"
+          aria-label="未来 Futura, accueil"
           data-i18n-aria-label="ui.prime_agent_studio_accueil"
           ><span class="brand-mark" aria-hidden="true"
-            ><svg viewBox="0 0 32 32" fill="none">
-              <path
-                d="M9 24V8h10a6 6 0 0 1 0 12h-5v4M14 13h5a1 1 0 1 1 0 2h-5v-2Z"
-                stroke="currentColor"
-                stroke-width="2.5"
-                stroke-linejoin="round"
-              /></svg></span
-          ><span class="brand-name">prime<span class="brand-sub">AGENT STUDIO</span></span
+            ><img src="/assets/prime-agent-192.png" alt="" /></span
+          ><span class="brand-name">未来<span class="brand-sub">FUTURA</span></span
           ><span class="local-pill" data-i18n="ui.local">LOCAL</span></a
         >
         <button
@@ -156,7 +150,7 @@
             type="button"
             data-i18n="ui.installer_le_studio"
           >
-            Installer le Studio
+            Installer le Futura
           </button>
           <a id="open-machines" class="sidebar-settings" href="/public/machines.html#list" hidden>
             <span data-icon="monitor"></span><span data-i18n="machines.title">Machines</span>
@@ -296,7 +290,7 @@
         <div id="remote-view-banner" class="remote-view-banner" role="status" hidden>
           <span data-icon="monitor"></span>
           <span
-            ><span id="remote-view-label" data-i18n="ui.studio_a_distance">Studio à distance</span>
+            ><span id="remote-view-label" data-i18n="ui.studio_a_distance">Futura à distance</span>
             <span id="remote-view-detail" class="remote-view-detail" data-i18n="ui.controle_complet"
               >· contrôle complet</span
             ></span
@@ -425,24 +419,7 @@
                   ><span data-i18n="ui.de_l_idee_au_code">DE L’IDÉE AU CODE</span>
                 </div>
                 <div class="welcome-symbol" aria-hidden="true">
-                  <svg viewBox="0 0 80 80" fill="none">
-                    <rect
-                      x="11.5"
-                      y="11.5"
-                      width="57"
-                      height="57"
-                      rx="17"
-                      stroke="currentColor"
-                      opacity=".3"
-                    />
-                    <path
-                      d="M25 54V26h18a10 10 0 0 1 0 20h-9v8M34 34h9a2 2 0 0 1 0 4h-9v-4Z"
-                      stroke="currentColor"
-                      stroke-width="3"
-                      stroke-linejoin="round"
-                    />
-                    <path d="m62 10 2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z" fill="currentColor" />
-                  </svg>
+                  <img src="/assets/prime-agent-192.png" alt="" />
                 </div>
                 <h1>
                   <span data-i18n="ui.un_nouvel_elan">Un nouvel élan</span><br /><span
@@ -1252,7 +1229,7 @@
       </button>
       <div class="menu-divider"></div>
       <button role="menuitem" class="danger-text" data-project-action="remove">
-        <span data-icon="x"></span><span data-i18n="ui.supprimer_du_studio">Supprimer du Studio </span>
+        <span data-icon="x"></span><span data-i18n="ui.supprimer_du_studio">Supprimer du Futura </span>
       </button>
     </div>
     <dialog id="project-archive-dialog" class="modal" aria-labelledby="project-archive-title">
@@ -1314,7 +1291,7 @@
           Pour importer vers un nouveau projet, créez d’abord le projet puis rouvrez ce menu.
         </p>
         <p id="project-archive-remote" class="archive-note" data-i18n="archives.remote_unavailable" hidden>
-          Fichier transférable sur un autre PC. Export et import depuis le Studio ouvert sur ce PC, pas depuis
+          Fichier transférable sur un autre PC. Export et import depuis le Futura ouvert sur ce PC, pas depuis
           un navigateur distant (LAN/Tailscale/PWA).
         </p>
         <div id="project-archive-error" class="form-error" role="alert" hidden></div>
@@ -1371,7 +1348,7 @@
     </dialog>
     <dialog id="remove-project-dialog" class="modal">
       <form id="remove-project-form">
-        <h2 data-i18n="ui.supprimer_ce_projet_du_studio">Supprimer ce projet du Studio ?</h2>
+        <h2 data-i18n="ui.supprimer_ce_projet_du_studio">Supprimer ce projet du Futura ?</h2>
         <p id="remove-project-name"></p>
         <p data-i18n="ui.le_dossier_et_les_sessions_restent_sur_le_pc_vous_pourrez_les_ret">
           Le dossier et les sessions restent sur le PC. Vous pourrez les retrouver en ajoutant à nouveau ce
@@ -1382,7 +1359,7 @@
           <button type="button" class="secondary-button" data-close-dialog>
             <span data-i18n="ui.annuler">Annuler</span></button
           ><button type="submit" class="primary-button danger-button" data-i18n="ui.supprimer_du_studio">
-            Supprimer du Studio
+            Supprimer du Futura
           </button>
         </div>
       </form>
@@ -2378,7 +2355,7 @@
                 />
               </div>
               <p class="settings-footnote" data-i18n="notifications.focusNote">
-                Aucune notification lorsque le Studio est au premier plan.
+                Aucune notification lorsque le Futura est au premier plan.
               </p>
               <p class="settings-footnote" data-i18n="notifications.windowsNote">
                 Les réglages de notification et le mode Ne pas déranger de Windows s’appliquent également.
@@ -2518,7 +2495,7 @@
             <div class="settings-about">
               <span class="status-dot"></span>
               <div>
-                <strong>Prime Agent Studio</strong>
+                <strong>未来 Futura</strong>
                 <p id="settings-runtime" data-i18n="ui.interface_locale_pour_prime_agent">
                   Interface locale pour Prime Agent
                 </p>
@@ -2527,7 +2504,7 @@
             <dl id="settings-system-info" class="settings-system-info"></dl>
             <div class="settings-row" id="settings-components-row" hidden>
               <div>
-                <label data-i18n="settings.components">Composants du Studio</label>
+                <label data-i18n="settings.components">Composants du Futura</label>
                 <p data-i18n="settings.components_note"></p>
               </div>
               <button id="settings-components" class="secondary-button" data-i18n="settings.components_open">
@@ -2591,7 +2568,7 @@
             </div>
             <div class="settings-row" id="settings-logs-row">
               <div>
-                <label data-i18n="settings.logs">Journaux du Studio</label>
+                <label data-i18n="settings.logs">Journaux du Futura</label>
                 <p data-i18n="settings.logs_note"></p>
               </div>
               <button id="settings-open-logs" class="secondary-button">

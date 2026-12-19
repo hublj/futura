@@ -24,7 +24,7 @@ export function updateManifest({ version, signature, notes = '', date = new Date
     platforms: {
       'windows-x86_64': {
         signature: signature.trim(),
-        url: `https://github.com/hublj/futura/releases/download/v${version}/Prime-Agent-Studio_${version}_x64-setup.exe`,
+        url: `https://github.com/hublj/futura/releases/download/v${version}/Futura_${version}_x64-setup.exe`,
       },
     },
   };
@@ -34,14 +34,14 @@ if (isDirectInvocation(import.meta.url)) {
   const source = join(
     root,
     'src-tauri/target/release/bundle/nsis',
-    `Prime Agent Studio_${version}_x64-setup.exe`,
+    `未来 Futura_${version}_x64-setup.exe`,
   );
   const signature = await readFile(source + '.sig', 'utf8');
   const notes = process.argv[2] ? await readFile(resolve(process.argv[2]), 'utf8') : '';
   const manifest = updateManifest({ version, signature, notes });
   const output = join(root, '.local', 'desktop-release', `v${version}`);
   await mkdir(output, { recursive: true });
-  const destination = join(output, `Prime-Agent-Studio_${version}_x64-setup.exe`);
+  const destination = join(output, `Futura_${version}_x64-setup.exe`);
   await copyFile(source, destination);
   await copyFile(source + '.sig', destination + '.sig');
   const fileName = manifestFileName(version);

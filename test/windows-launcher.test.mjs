@@ -304,7 +304,7 @@ test(
       ],
       { windowsHide: true },
     );
-    const shortcut = join(options.root, 'Prime Agent Studio.lnk');
+    const shortcut = join(options.root, '未来 Futura.lnk');
     assert.ok((await stat(shortcut)).size > 0);
     const script = [
       '$studioShell = New-Object -ComObject WScript.Shell',

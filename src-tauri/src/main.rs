@@ -110,11 +110,11 @@ fn update_window_only(window: &WebviewWindow, app: &tauri::AppHandle) -> Result<
     let port = app
         .try_state::<Desktop>()
         .map(|state| state.port)
-        .ok_or_else(|| "This action is reserved for the Studio desktop application.".to_string())?;
+        .ok_or_else(|| "This action is reserved for the Futura desktop application.".to_string())?;
     if is_update_origin(window.label(), &url, port) {
         Ok(())
     } else {
-        Err("This action is reserved for the Studio desktop application.".into())
+        Err("This action is reserved for the Futura desktop application.".into())
     }
 }
 fn open_external_link(app: &tauri::AppHandle, url: &tauri::Url) {
@@ -618,7 +618,7 @@ async fn desktop_choose_legacy(
     native_only(&window)?;
     let chosen = tauri::async_runtime::spawn_blocking(|| {
         rfd::FileDialog::new()
-            .set_title("Installation existante de Prime Agent Studio")
+            .set_title("Installation existante de Futura")
             .pick_folder()
     })
     .await
@@ -627,7 +627,7 @@ async fn desktop_choose_legacy(
         return Ok(None);
     };
     if !folder.join("server.mjs").is_file() || !folder.join(".local/workspace.json").is_file() {
-        return Err("Choisissez le dossier de l’ancienne installation du Studio. / Select the previous Studio installation folder.".into());
+        return Err("Choisissez le dossier de l’ancienne installation de Futura. / Select the previous Futura installation folder.".into());
     }
     let state = app.state::<Desktop>();
     if state.root.join("data").exists() || state.starting.load(Ordering::SeqCst) {
@@ -726,7 +726,7 @@ async fn desktop_start(
         let output = native_channel::launch(&mut command, options, native_app);
         #[cfg(not(windows))]
         let output = command.arg(options.to_string()).output();
-        let output = output.map_err(|e| format!("Impossible de lancer le Studio. / Could not start Studio: {e}"))?;
+        let output = output.map_err(|e| format!("Impossible de lancer Futura. / Could not start Futura: {e}"))?;
         if !output.status.success() { return Err(String::from_utf8_lossy(&output.stderr).chars().take(3000).collect::<String>()) }
         let mut value = serde_json::from_slice::<serde_json::Value>(&output.stdout).map_err(|e| e.to_string())?;
         if pending_restart { value["showUpdates"] = true.into(); }
@@ -1053,12 +1053,12 @@ fn tray_language(locale: Option<&str>) -> TrayLanguage {
 fn tray_labels(locale: Option<&str>) -> (&'static str, &'static str, &'static str) {
     match tray_language(locale) {
         TrayLanguage::French => (
-            "Ouvrir le Studio",
-            "Préférences du Studio",
+            "Ouvrir Futura",
+            "Préférences de Futura",
             "Quitter l’application",
         ),
-        TrayLanguage::Chinese => ("打开 Studio", "Studio 偏好设置", "退出 Studio"),
-        TrayLanguage::English => ("Open Studio", "Studio preferences", "Quit application"),
+        TrayLanguage::Chinese => ("打开 未来 Futura", "未来 Futura 偏好设置", "退出 未来 Futura"),
+        TrayLanguage::English => ("Open Futura", "Futura preferences", "Quit application"),
     }
 }
 
@@ -1247,7 +1247,7 @@ fn main() {
                     .into(),
                 ),
             )
-            .title("Prime Agent Studio")
+            .title("未来 Futura")
             .inner_size(1280.0, 860.0)
             .min_inner_size(860.0, 620.0)
             // Shown once its saved position and size are applied.
@@ -1321,7 +1321,7 @@ fn main() {
             let menu = Menu::with_items(app, &[&open, &settings, &separator, &quit])?;
             TrayIconBuilder::new()
                 .icon(app.default_window_icon().unwrap().clone())
-                .tooltip("Prime Agent Studio")
+                .tooltip("未来 Futura")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(move |app, event| match event.id.as_ref() {
@@ -1370,5 +1370,5 @@ fn main() {
             }
         })
         .run(tauri::generate_context!())
-        .expect("Prime Agent Studio desktop failed");
+        .expect("未来 Futura desktop failed");
 }

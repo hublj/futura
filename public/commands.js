@@ -15,7 +15,7 @@ const node = (tag, className = '', text = '') => {
   return element;
 };
 const labels = {
-  studio: 'Studio',
+  studio: 'Futura',
   native: 'Prime Agent',
   get skill() {
     return tr('commands.skill');

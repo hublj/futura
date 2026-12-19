@@ -507,7 +507,7 @@ async function runHistoryCase({ pngBase64, pngPrefix, resultsDir }) {
           tool = { name: 'computer_release', arguments: {} };
         } else {
           const text = lastToolText(body.messages);
-          assert.match(text, /off|Enable it in Studio/i, label + ': disabled observe must refuse');
+          assert.match(text, /off|Enable it in Futura/i, label + ': disabled observe must refuse');
           calls.push(label + ':observe-disabled-refusal');
           await ensureEnabled();
           tool = { name: 'computer_status', arguments: {} };

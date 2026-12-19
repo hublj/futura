@@ -143,7 +143,7 @@ try {
   assert.ok(!cached.some((path) => path.startsWith('/api/') || path === '/'));
   await context.setOffline(true);
   await page.goto(url);
-  await expect(page.locator('h1')).toHaveText('Retrouvons votre Studio.');
+  await expect(page.locator('h1')).toHaveText('Retrouvons votre Futura.');
   await expect(page.locator('body')).not.toContainText('Brouillon privé');
   assert.equal(
     await page.evaluate(async () => {

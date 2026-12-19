@@ -218,14 +218,17 @@ p {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: var(--accent);
-  color: #292737;
+  background: transparent;
+  overflow: hidden;
   display: grid;
   place-items: center;
 }
-.brand-mark svg {
-  width: 30px;
-  height: 30px;
+.brand-mark img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  border-radius: 10px;
 }
 .brand-name {
   font-size: 26px;
@@ -1226,9 +1229,12 @@ a.sidebar-settings {
   margin-left: -8px;
   margin-bottom: 23px;
 }
-.welcome-symbol svg {
-  width: 62px;
-  height: 62px;
+.welcome-symbol img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  border-radius: 16px;
 }
 .welcome h1 {
   font-size: clamp(32px, 3.1vw, 45px);
@@ -3045,9 +3051,9 @@ a.sidebar-settings {
     width: 50px;
     margin-bottom: 20px;
   }
-  .welcome-symbol svg {
-    width: 55px;
-    height: 55px;
+  .welcome-symbol img {
+    width: 100%;
+    height: 100%;
   }
   .welcome-eyebrow {
     font-size: 8px;
@@ -3171,9 +3177,9 @@ a.sidebar-settings {
     height: 48px;
     margin-bottom: 17px;
   }
-  .welcome-symbol svg {
-    width: 53px;
-    height: 53px;
+  .welcome-symbol img {
+    width: 100%;
+    height: 100%;
   }
   .welcome h1 {
     font-size: 36px;

@@ -220,7 +220,7 @@ try {
           .getElementById('settings-storage-row')
           .previousElementSibling.querySelector('label').textContent.trim(),
       ),
-      locale === 'fr-FR' ? 'Composants du Studio' : 'Studio components',
+      locale === 'fr-FR' ? 'Composants du Futura' : 'Futura components',
     );
     assert.equal((await calls(page, 'desktop_storage_scan')).length, 0);
     if (dark) {
