@@ -28,6 +28,10 @@ async function fixture(t) {
     agentHome: join(temp, 'agent'),
     sessionDir: join(temp, 'sessions'),
     dataDir: join(temp, 'data'),
+    // /api/system/logs opens the logs folder in Explorer through this hook;
+    // without a stub, every test run leaves a real Explorer window pointing at
+    // a temp folder that the fixture deletes right after.
+    openDirectory: async () => ({ opened: true }),
     runtime: {
       getStatus: async () => ({ available: true }),
       getModels: async () => ({ models: [] }),
