@@ -78,7 +78,8 @@ jobs:
           New-Item -ItemType Directory -Force -Path $dir | Out-Null
           $source = Get-ChildItem -LiteralPath "src-tauri/target/release/bundle/nsis" -Filter "*_${version}_x64-setup.exe" | Select-Object -First 1
           if (!$source) { throw 'Installer was not produced' }
-          Copy-Item -LiteralPath $source.FullName -Destination (Join-Path $dir "Futura_${version}_x64-setup.exe")
-          $artifacts = Get-ChildItem -LiteralPath $dir -File | ForEach-Object FullName
-          gh release upload $env:RELEASE_TAG @artifacts --clobber
+          $name = "Futura_${version}_x64-setup.exe"
+          Copy-Item -LiteralPath $source.FullName -Destination (Join-Path $dir $name)
+          Push-Location $dir
+          try { gh release upload $env:RELEASE_TAG $name --clobber } finally { Pop-Location }
           if ($LASTEXITCODE -ne 0) { throw 'Could not upload release artifacts' }
