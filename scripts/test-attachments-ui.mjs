@@ -248,9 +248,23 @@ try {
   await expect(page.locator('.message.user .message-image')).toHaveCount(2);
   await expect(page.locator('.message.user .message-file')).toHaveCount(2);
   await page.locator('.message-image').first().click();
-  await expect(page.locator('.image-viewer')).toBeVisible();
+  await expect(page.locator('.media-viewer')).toBeVisible();
+  // The whole transcript forms one collection, whichever picture was clicked:
+  // the arrow button and the keyboard walk it and the ends disable their arrow.
+  const position = page.locator('.media-viewer-count');
+  await expect(position).toHaveText(/^\d+ \/ 4$/);
+  await page.keyboard.press('Home');
+  await expect(position).toHaveText('1 / 4');
+  await expect(page.locator('.media-viewer-prev')).toBeDisabled();
+  await page.locator('.media-viewer-next').click();
+  await expect(position).toHaveText('2 / 4');
+  await page.keyboard.press('ArrowLeft');
+  await expect(position).toHaveText('1 / 4');
+  await page.keyboard.press('End');
+  await expect(position).toHaveText('4 / 4');
+  await expect(page.locator('.media-viewer-next')).toBeDisabled();
   await page.keyboard.press('Escape');
-  await expect(page.locator('.image-viewer')).toHaveCount(0);
+  await expect(page.locator('.media-viewer')).toHaveCount(0);
   checks.push(
     'Failed upload keeps its draft; accepted images and downloadable file bytes round-trip through HTTP, streaming and native history.',
   );
@@ -259,7 +273,7 @@ try {
     await select('#attach-images', photo);
     await select('#attach-files', doc);
     await page.locator('#composer').fill(`Consigne ${mode}`);
-    await page.locator(`[data-mode="${mode}"]`).click();
+    await page.locator(`.live-mode-option[data-mode="${mode}"]`).click();
     await expect(page.locator('#send-button')).toBeEnabled();
     await page.locator('#send-button').click();
     await expect(page.locator('.image-draft')).toHaveCount(0);
