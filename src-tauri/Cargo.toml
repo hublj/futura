@@ -1,6 +1,6 @@
 [package]
 name = "prime-agent-studio"
-version = "1.0.2"
+version = "1.0.3"
 description = "未来 Futura desktop application"
 authors = ["zerr0o"]
 edition = "2021"
