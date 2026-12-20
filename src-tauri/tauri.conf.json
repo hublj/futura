@@ -64,7 +64,7 @@
         "startMenuFolder": "未来 Futura"
       }
     },
-    "createUpdaterArtifacts": true
+    "createUpdaterArtifacts": false
   },
   "plugins": {
     "updater": {

@@ -17,10 +17,11 @@ if (!existsSync(webview2Dll)) {
 }
 const env = { ...process.env };
 env.TAURI_SIGNING_PRIVATE_KEY_PASSWORD ??= '';
+// Updater signing is optional: without a key (and with
+// createUpdaterArtifacts=false in tauri.conf.json) the build produces a
+// plain unsigned installer, just like the upstream releases.
 const localKey = join(homedir(), '.tauri', 'prime-agent-studio.key');
 if (!env.TAURI_SIGNING_PRIVATE_KEY && existsSync(localKey)) env.TAURI_SIGNING_PRIVATE_KEY = localKey;
-if (!args.includes('--no-bundle') && !env.TAURI_SIGNING_PRIVATE_KEY)
-  throw new Error('Signing key required: set TAURI_SIGNING_PRIVATE_KEY. See docs/desktop.md.');
 const result = spawnSync(
   process.execPath,
   [join(root, 'node_modules/@tauri-apps/cli/tauri.js'), 'build', ...args],

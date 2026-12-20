@@ -29,14 +29,12 @@ jobs:
         with:
           node-version: '24.21.0'
           cache: npm
-      - name: Validate tag and signing configuration
+      - name: Validate tag
         env:
           RELEASE_TAG: ${{ inputs.tag }}
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         run: |
           $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
           if ($version -notmatch '^\d+\.\d+\.\d+(-beta\.\d+)?$' -or $env:RELEASE_TAG -cne "v$version") { throw 'Tag and package version must match' }
-          if (!$env:TAURI_SIGNING_PRIVATE_KEY) { throw 'Missing TAURI_SIGNING_PRIVATE_KEY repository secret' }
       - run: rustup default stable
       - run: npm ci
       - name: Prepare isolated compatible engine for integration tests
@@ -46,12 +44,8 @@ jobs:
       - name: Prepare desktop resources for native tests
         run: npm run desktop:resources
       - run: cargo test --manifest-path src-tauri/Cargo.toml --locked
-      - name: Build signed Windows installer
-        env:
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+      - name: Build Windows installer (unsigned)
         run: npm run desktop:build
-      - run: npm run desktop:manifest
       - name: Prepare a draft release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -75,9 +69,12 @@ jobs:
             gh release edit $env:RELEASE_TAG --prerelease
             if ($LASTEXITCODE -ne 0) { throw 'Could not mark the beta release as prerelease' }
           }
-          gh release view $env:RELEASE_TAG --json body --jq .body | Set-Content .local/release-notes.md -Encoding utf8
-          npm run desktop:manifest -- .local/release-notes.md
-          if ($LASTEXITCODE -ne 0) { throw 'Could not prepare update metadata' }
-          $artifacts = Get-ChildItem -LiteralPath ".local/desktop-release/$env:RELEASE_TAG" -File | ForEach-Object FullName
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $dir = ".local/desktop-release/$env:RELEASE_TAG"
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          $source = Get-ChildItem -LiteralPath "src-tauri/target/release/bundle/nsis" -Filter "*_${version}_x64-setup.exe" | Select-Object -First 1
+          if (!$source) { throw 'Installer was not produced' }
+          Copy-Item -LiteralPath $source.FullName -Destination (Join-Path $dir "Futura_${version}_x64-setup.exe")
+          $artifacts = Get-ChildItem -LiteralPath $dir -File | ForEach-Object FullName
           gh release upload $env:RELEASE_TAG @artifacts --clobber
           if ($LASTEXITCODE -ne 0) { throw 'Could not upload release artifacts' }
