@@ -8,6 +8,8 @@ import { createServer } from 'node:http';
 import { archivePath, extractTgz, extractZip } from '../lib/component-archives.mjs';
 import {
   ALLOWED_ENGINE_ORIGINS,
+  ALLOWED_DOWNLOAD_HOSTS,
+  RELEASE_MIRRORS,
   COMPONENT_POLICY,
   selectedEnvironment,
   diagnoseComponents,
@@ -99,6 +101,41 @@ test('explicit environment beats saved selection, which beats the managed manife
   assert.equal((await selectedEnvironment(root, {})).PRIME_AGENT_CLI, 'saved');
   assert.equal(env.UV_PYTHON_DOWNLOADS, 'automatic');
   assert.equal(env.UV_PYTHON_PREFERENCE, 'only-managed');
+  assert.equal(
+    env.UV_PYTHON_INSTALL_MIRROR,
+    'https://registry.npmmirror.com/-/binary/python-build-standalone',
+  );
+  assert.equal(
+    (await selectedEnvironment(root, { UV_PYTHON_INSTALL_MIRROR: 'https://mirror.example/pbs' }))
+      .UV_PYTHON_INSTALL_MIRROR,
+    'https://mirror.example/pbs',
+  );
+});
+test('uv download proxy is allowlisted and the uv archive digest stays pinned', async () => {
+  assert.equal(
+    COMPONENT_POLICY.uvSha256,
+    '5049375aa2a5162f132b2c1cb992e25d42d47d934cab8c174dbe6f60973dcc12',
+  );
+  for (const host of ['gh-proxy.com', 'gh-proxy.org'])
+    assert.ok(ALLOWED_DOWNLOAD_HOSTS.includes(host));
+  assert.deepEqual([...RELEASE_MIRRORS], ['https://gh-proxy.org/', 'https://gh-proxy.com/']);
+  const source =
+    'https://gh-proxy.org/https://github.com/astral-sh/uv/releases/download/0.8.22/uv-x86_64-pc-windows-msvc.zip';
+  const body = await download(source, {
+    fetchImpl: async () => new Response('zip', { headers: { 'content-length': '3' } }),
+  });
+  assert.equal(body.toString(), 'zip');
+  const timedOut = await download('https://gh-proxy.com/x', {
+    timeoutMs: 20,
+    fetchImpl: (url, { signal }) =>
+      new Promise((resolve, reject) => {
+        signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+      }),
+  }).then(
+    () => 'unexpected',
+    (error) => error.name,
+  );
+  assert.equal(timedOut, 'TimeoutError');
 });
 test('invalid explicit CLI is reported and never replaced or downloaded', async (t) => {
   const dataRoot = await fixture(t);
