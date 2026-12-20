@@ -77,8 +77,12 @@ jobs:
           if (!$source) { throw 'Installer was not produced' }
           $name = "Futura_${version}_x64-setup.exe"
           Copy-Item -LiteralPath $source.FullName -Destination (Join-Path $dir $name)
+          $portableName = "Futura_${version}_x64-portable.zip"
+          $portable = "src-tauri/target/release/bundle/portable/$portableName"
+          if (!(Test-Path -LiteralPath $portable)) { throw 'Portable zip was not produced' }
+          Copy-Item -LiteralPath $portable -Destination (Join-Path $dir $portableName)
           Push-Location $dir
-          try { gh release upload $env:RELEASE_TAG $name --clobber } finally { Pop-Location }
+          try { gh release upload $env:RELEASE_TAG $name $portableName --clobber } finally { Pop-Location }
           if ($LASTEXITCODE -ne 0) { throw 'Could not upload release artifacts' }
       - name: Publish the release
         env:

@@ -32,5 +32,8 @@ if (result.status === 0 && !args.includes('--no-bundle') && !args.includes('--he
   const nsi = join(root, 'src-tauri', 'target', 'release', 'nsis', 'x64', 'installer.nsi');
   if (!existsSync(nsi) || !readFileSync(nsi, 'utf8').includes('WebView2Loader.dll'))
     throw new Error('Desktop build finished without bundling WebView2Loader.dll; installer would crash on start.');
+  const { buildDesktopPortable } = await import('./build-desktop-portable.mjs');
+  const portable = buildDesktopPortable();
+  console.log(`Portable zip: ${portable.zipPath} (${(portable.size / 1024 / 1024).toFixed(1)} MB)`);
 }
 process.exitCode = result.status ?? 1;

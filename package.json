@@ -79,6 +79,7 @@
     "test:https": "node scripts/test-https-ui.mjs",
     "desktop:dev": "tauri dev --no-dev-server",
     "desktop:build": "node scripts/build-desktop.mjs",
+    "desktop:portable": "node scripts/build-desktop-portable.mjs",
     "desktop:manifest": "node scripts/desktop-update-manifest.mjs",
     "desktop:resources": "node scripts/build-desktop-resources.mjs",
     "desktop:icons": "node scripts/generate-desktop-icons.mjs",
