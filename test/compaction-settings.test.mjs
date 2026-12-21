@@ -89,11 +89,13 @@ test('compaction settings API persists prefs and writes the engine policy file',
   assert.equal(initial.status, 200);
   assert.equal(initial.json.compactionThresholdPercent, 80);
   assert.equal(initial.json.compactionKeepRecentTurns, 2);
+  assert.equal(initial.json.compactionRetainedTokenCap, 20000);
 
   await app.applyCompactionPreferences(initial.json);
   assert.deepEqual(JSON.parse(await readFile(policyFile, 'utf8')), {
     thresholdPercent: 80,
     keepRecentTurns: 2,
+    retainedTokenCap: 20000,
   });
 
   const threshold = await api('/api/studio-preferences', {
@@ -105,6 +107,7 @@ test('compaction settings API persists prefs and writes the engine policy file',
   assert.deepEqual(JSON.parse(await readFile(policyFile, 'utf8')), {
     thresholdPercent: 70,
     keepRecentTurns: 2,
+    retainedTokenCap: 20000,
   });
 
   const turns = await api('/api/studio-preferences', {
@@ -116,11 +119,29 @@ test('compaction settings API persists prefs and writes the engine policy file',
   assert.deepEqual(JSON.parse(await readFile(policyFile, 'utf8')), {
     thresholdPercent: 70,
     keepRecentTurns: 0,
+    retainedTokenCap: 20000,
   });
 
-  for (const body of [{ compactionThresholdPercent: 75 }, { compactionKeepRecentTurns: 4 }])
+  const cap = await api('/api/studio-preferences', {
+    method: 'PATCH',
+    body: { compactionRetainedTokenCap: 0 },
+  });
+  assert.equal(cap.status, 200);
+  assert.equal(cap.json.compactionRetainedTokenCap, 0);
+  assert.deepEqual(JSON.parse(await readFile(policyFile, 'utf8')), {
+    thresholdPercent: 70,
+    keepRecentTurns: 0,
+    retainedTokenCap: 0,
+  });
+
+  for (const body of [
+    { compactionThresholdPercent: 75 },
+    { compactionKeepRecentTurns: 4 },
+    { compactionRetainedTokenCap: 5000 },
+  ])
     assert.equal((await api('/api/studio-preferences', { method: 'PATCH', body })).status, 400);
   const after = await api('/api/studio-preferences');
   assert.equal(after.json.compactionThresholdPercent, 70);
   assert.equal(after.json.compactionKeepRecentTurns, 0);
+  assert.equal(after.json.compactionRetainedTokenCap, 0);
 });

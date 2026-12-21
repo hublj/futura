@@ -66,6 +66,8 @@ export function createInteractionSettings({
     confirmedCompactionThreshold = 80,
     compactionKeepTurnsBusy = false,
     confirmedCompactionKeepTurns = 2,
+    compactionRetainedCapBusy = false,
+    confirmedCompactionRetainedCap = 20000,
     preferences;
   const normalizeLiveMessageMode = (value) => (value === 'follow_up' ? 'follow_up' : 'steer');
   const normalizeEvolutionMode = (value) =>
@@ -80,6 +82,10 @@ export function createInteractionSettings({
   const normalizeCompactionKeepTurns = (value) => {
     const count = Number(value);
     return Number.isInteger(count) && count >= 0 && count <= 3 ? count : 2;
+  };
+  const normalizeCompactionRetainedCap = (value) => {
+    const cap = Number(value);
+    return [0, 10000, 20000, 30000].includes(cap) ? cap : 20000;
   };
   const error = (id, failed) => {
     $(id).hidden = !failed;
@@ -161,6 +167,13 @@ export function createInteractionSettings({
       return null;
     }
   };
+  const compactionRetainedCapControl = () => {
+    try {
+      return $('compaction-retained-cap');
+    } catch {
+      return null;
+    }
+  };
   function applyCompactionThreshold(value) {
     if (compactionThresholdBusy) return;
     confirmedCompactionThreshold = normalizeCompactionThreshold(value);
@@ -172,6 +185,12 @@ export function createInteractionSettings({
     confirmedCompactionKeepTurns = normalizeCompactionKeepTurns(value);
     const control = compactionKeepTurnsControl();
     if (control) control.value = String(confirmedCompactionKeepTurns);
+  }
+  function applyCompactionRetainedCap(value) {
+    if (compactionRetainedCapBusy) return;
+    confirmedCompactionRetainedCap = normalizeCompactionRetainedCap(value);
+    const control = compactionRetainedCapControl();
+    if (control) control.value = String(confirmedCompactionRetainedCap);
   }
   const liveModeButtons = () => {
     try {
@@ -230,6 +249,7 @@ export function createInteractionSettings({
         applyLiveMessageMode(result.liveMessageMode);
         applyCompactionThreshold(result.compactionThresholdPercent);
         applyCompactionKeepTurns(result.compactionKeepRecentTurns);
+        applyCompactionRetainedCap(result.compactionRetainedTokenCap);
         onStudioPreferences(result);
         error('default-questions-error', false);
         error('agent-session-creation-error', false);
@@ -239,6 +259,7 @@ export function createInteractionSettings({
         error('live-message-mode-error', false);
         error('compaction-threshold-error', false);
         error('compaction-keep-turns-error', false);
+        error('compaction-retained-cap-error', false);
       }
     } catch {
       error('default-questions-error', true);
@@ -261,6 +282,9 @@ export function createInteractionSettings({
       const compactionKeepTurns = compactionKeepTurnsControl();
       if (compactionKeepTurns && !compactionKeepTurnsBusy)
         compactionKeepTurns.disabled = getContext().readOnly;
+      const compactionRetainedCap = compactionRetainedCapControl();
+      if (compactionRetainedCap && !compactionRetainedCapBusy)
+        compactionRetainedCap.disabled = getContext().readOnly;
     }
   }
   $('default-allow-questions').onchange = async () => {
@@ -490,6 +514,39 @@ export function createInteractionSettings({
         error('compaction-keep-turns-error', true);
       } finally {
         compactionKeepTurnsBusy = false;
+        control.disabled = getContext().readOnly;
+      }
+    };
+  }
+  const compactionRetainedCapNode = compactionRetainedCapControl();
+  if (compactionRetainedCapNode) {
+    compactionRetainedCapNode.value = String(confirmedCompactionRetainedCap);
+    compactionRetainedCapNode.onchange = async () => {
+      const control = compactionRetainedCapControl();
+      if (!control || compactionRetainedCapBusy || getContext().readOnly) return;
+      const value = normalizeCompactionRetainedCap(control.value),
+        previous = confirmedCompactionRetainedCap;
+      control.value = String(value);
+      if (value === previous) return;
+      compactionRetainedCapBusy = true;
+      control.disabled = true;
+      try {
+        const result = await api('/api/studio-preferences', {
+          method: 'PATCH',
+          body: { compactionRetainedTokenCap: value },
+        });
+        confirmedCompactionRetainedCap = normalizeCompactionRetainedCap(
+          result?.compactionRetainedTokenCap,
+        );
+        control.value = String(confirmedCompactionRetainedCap);
+        publishAllowQuestions(result?.allowQuestionsByDefault, revisionNumber(result?.revision));
+        onStudioPreferences(result);
+        error('compaction-retained-cap-error', false);
+      } catch {
+        control.value = String(previous);
+        error('compaction-retained-cap-error', true);
+      } finally {
+        compactionRetainedCapBusy = false;
         control.disabled = getContext().readOnly;
       }
     };

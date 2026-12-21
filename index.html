@@ -1946,6 +1946,23 @@
               </select>
             </div>
             <p id="compaction-keep-turns-error" class="form-error" role="alert" hidden></p>
+            <div class="settings-row">
+              <div>
+                <label for="compaction-retained-cap" data-i18n="compaction.retainedCapLabel"
+                  >保留内容 token 上限</label
+                >
+                <p data-i18n="compaction.retainedCapNote">
+                  兜底上限：按轮数框出的原文不超过它时全部保留；超过时从最新往回凑，跨线那条只留尾部。“不限”表示只按轮数。
+                </p>
+              </div>
+              <select id="compaction-retained-cap" disabled>
+                <option value="0" data-i18n="compaction.retainedCapUnlimited">不限</option>
+                <option value="10000" data-i18n="compaction.retainedCap10k">10K</option>
+                <option value="20000" data-i18n="compaction.retainedCap20k">20K</option>
+                <option value="30000" data-i18n="compaction.retainedCap30k">30K</option>
+              </select>
+            </div>
+            <p id="compaction-retained-cap-error" class="form-error" role="alert" hidden></p>
             <p class="settings-footnote" data-i18n="settings.models_note"></p>
           </section>
           <section

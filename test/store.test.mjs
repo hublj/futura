@@ -517,17 +517,22 @@ test('compaction preferences default and validate allowed values', async (t) => 
   const defaults = await store.getStudioPreferences();
   assert.equal(defaults.compactionThresholdPercent, 80);
   assert.equal(defaults.compactionKeepRecentTurns, 2);
+  assert.equal(defaults.compactionRetainedTokenCap, 20000);
   const saved = await store.setStudioPreferences({
     compactionThresholdPercent: 70,
     compactionKeepRecentTurns: 0,
+    compactionRetainedTokenCap: 10000,
   });
   assert.equal(saved.compactionThresholdPercent, 70);
   assert.equal(saved.compactionKeepRecentTurns, 0);
+  assert.equal(saved.compactionRetainedTokenCap, 10000);
   for (const patch of [
     { compactionThresholdPercent: 75 },
     { compactionThresholdPercent: '80' },
     { compactionKeepRecentTurns: 4 },
     { compactionKeepRecentTurns: -1 },
+    { compactionRetainedTokenCap: 5000 },
+    { compactionRetainedTokenCap: '20000' },
   ])
     await assert.rejects(() => store.setStudioPreferences(patch), { status: 400 });
 });

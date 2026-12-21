@@ -15,6 +15,7 @@ import { createStore, HttpError, validateDirectory, cwdKey, validId, HOT_SESSION
 import {
   normalizeCompactionThreshold,
   normalizeCompactionKeepTurns,
+  normalizeCompactionRetainedTokenCap,
   compactionPolicyOf,
 } from './lib/compaction-policy.mjs';
 import { parseHistoryLimit, pageHistoryMessages } from './lib/history-page.mjs';
@@ -369,6 +370,7 @@ export function createApp(options = {}) {
       liveMessageMode: 'steer',
       compactionThresholdPercent: normalizeCompactionThreshold(undefined),
       compactionKeepRecentTurns: normalizeCompactionKeepTurns(undefined),
+      compactionRetainedTokenCap: normalizeCompactionRetainedTokenCap(undefined),
       computerBackend: 'native',
       computerModel: '',
       computerThinking: '',
@@ -963,7 +965,8 @@ export function createApp(options = {}) {
     if (Object.hasOwn(body, 'hotSessions')) applyHotSessionsPreferences(saved);
     if (
       Object.hasOwn(body, 'compactionThresholdPercent') ||
-      Object.hasOwn(body, 'compactionKeepRecentTurns')
+      Object.hasOwn(body, 'compactionKeepRecentTurns') ||
+      Object.hasOwn(body, 'compactionRetainedTokenCap')
     )
       await applyCompactionPreferences(saved).catch((error) =>
         console.warn(`Compaction preferences: ${error.message}`),
